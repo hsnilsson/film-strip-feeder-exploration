@@ -1,7 +1,7 @@
 import { figures as f, record, sheet, roller, shaft, bow, iso, plan, end, side, detail } from './geometry.js';
 
 export const models = {
-  US432990A: record('Eastman and Walker roller holder', (g, state) => {
+  US432990A: record('Eastman and Walker roller holder', (g, state, pose) => {
     const detailView = ['locked','released','marker','counter'].includes(state);
     if (!detailView) {
       g.frame('base',0,0,0,6.4,8,.65,.5);
@@ -14,13 +14,20 @@ export const models = {
     g.cylinder('drive',[x,-2.65,1.35],[x+.22,-2.65,1.35],.81,.11,28);
     g.cylinder('moving',[x,2.8,1.36],[x+.24,2.8,1.36],.89,.15,30);
     for (let i=0;i<18;i++) {
-      const a = i*Math.PI/9;
+      const a = i*Math.PI/9 + (pose.spool ?? 0)*Math.PI/180;
       const p = [x+.11,2.8+.92*Math.cos(a),1.36+.92*Math.sin(a)];
       g.sweep('moving',[x+.11,2.8+.81*Math.cos(a),1.36+.81*Math.sin(a)],p,.16,.15);
     }
     const engaged = state === 'locked' || state === 'marker';
     const y = engaged ? 1.97 : 1.87, z = engaged ? 1.54 : 2.04;
-    g.track('moving',[[x+.22,.3,1.9],[x+.22,1.48,1.82],[x+.22,y,z]],.16);
+    if (pose.detent === undefined) {
+      g.track('moving',[[x+.22,.3,1.9],[x+.22,1.48,1.82],[x+.22,y,z]],.16);
+    } else {
+      const pin = [x+.22,1.35,1.84];
+      g.around('x',pin,pose.detent,() => {
+        g.track('moving',[[x+.22,.30,1.90],pin,[x+.22,1.86,2.19]],.15);
+      });
+    }
     g.cylinder('steel',[x-.12,1.35,1.84],[x+.48,1.35,1.84],.095);
     g.spring('spring',[x+.22,.35,1.85],[x+.22,-.44,2.25],.105);
     if (state === 'marker') {
@@ -45,7 +52,7 @@ export const models = {
     ['10','The spool-detent nose meets a tooth.','locked',detail],
     ['11','The detent nose clears the spool teeth.','released',detail],
   ])),
-  US450794A: record('Jones roll-paper holder', (g, state) => {
+  US450794A: record('Jones roll-paper holder', (g, state, pose) => {
     if (state === 'marker') {
       for (const x of [-1.6,1.6]) {
         roller(g,'moving',0,0,.77,.27,x);
@@ -56,17 +63,20 @@ export const models = {
     }
     g.box('base',0,0,0,5.8,4,.30);
     for (const x of [-2.64,2.64]) g.box('base',x,0,.30,.22,4.0,4.8);
-    roller(g,'paper',1.24,3.7,.76,4.5);
-    g.box('spring',0,1.24,2.8,4.55,1.38,.13);
+    const radius = pose.radius ?? .76;
+    const plate = 3.7-radius-.13;
+    roller(g,'paper',1.24,3.7,radius,4.5);
+    g.box('spring',0,1.24,plate,4.55,1.38,.13);
     for (const x of [-1.8,1.8]) {
-      g.spring('spring',[x,1.24,2.12],[x,1.24,2.8],.13);
+      g.spring('spring',[x,1.24,2.12],[x,1.24,plate],.13);
       roller(g,'moving',.20,4.08,.32,.40,x);
     }
     roller(g,'steel',.20,4.08,.11,4.9);
     g.box('support',0,-.40,1.10,4.7,.16,2.65);
     for (const y of [.45,1.60]) roller(g,'drive',y,.75,.32,4.57);
     g.ribbon('dark', [[0,.45,1.08],[0,1.60,1.08],[0,1.93,.75],[0,1.60,.42],[0,.45,.42],[0,.12,.75],[0,.45,1.08]],4.38);
-    g.ribbon('paper',[[0,1.26,4.45],[0,.46,4.22],[0,.20,3.76],[0,-.54,3.77],[0,-.54,1.11],[0,.45,1.08]],4.13);
+    g.ribbon('paper',[[0,1.24,3.7+radius],[0,.46,4.22],[0,.20,3.76],[0,-.54,3.77],[0,-.54,1.11],[0,.45,1.08]],4.13);
+    if (pose.position !== undefined) g.box('film',0,-.557,pose.position,3.94,.013,.075);
     if (state === 'case') {
       g.box('base',0,1.97,.3,5.6,.17,4.8);
       g.box('base',0,0,5.1,5.6,4,.14);
@@ -77,8 +87,8 @@ export const models = {
     ['3','The backing plate supports the exposure area. The lower belt takes up the stock.','working',end],
     ['4','Adjustable tips are carried by the tension drums.','marker',detail],
   ])),
-  US813531A: record('McGinley contact-printing frame', (g, state) => {
-    const angle = state === 'closed' ? 0 : state === 'caught' ? 24 : 78;
+  US813531A: record('McGinley contact-printing frame', (g, state, pose) => {
+    const angle = pose.angle ?? (state === 'closed' ? 0 : 78);
     g.frame('base',0,0,0,5.7,6.3,.34,.52);
     g.box('glass',0,0,.10,4.71,5.31,.19);
     sheet(g,'film',0,0,.292,4.30,4.80);
@@ -89,14 +99,14 @@ export const models = {
     }
     g.around('x',[0,-3.17,.64],angle,() => {
       g.box('moving',0,-.04,.64,5.52,6.12,.23);
-      g.box('dark',0,-.04,.37,4.90,5.50,.27);
+      g.box('dark',0,-.04,.33,4.90,5.50,.27);
       g.box('moving',0,3.64,.64,1.03,1.25,.23);
     });
     g.cylinder('steel',[-2.94,-3.17,.64],[2.94,-3.17,.64],.11);
     g.spring('spring',[-1.08,-3.17,.64],[.07,-3.17,.64],.21,.07,4);
-    g.track('spring',[[.07,-3.17,.78],[.12,-2.62,.68],[.37,-1.65,angle>60?.54:.34]],.086);
+    g.track('spring',[[.07,-3.17,.78],[.12,-2.62,.68],[.37,-1.65,pose.tip ?? (angle>60?.54:.34)]],.086);
   }, f(1, [['drawing','The paper-holding spring wraps the pintle. Its free leg catches the paper before the lid is fully down.','open',iso]])),
-  US1139079A: record('Film sheet with inclined edge slots', (g, state) => {
+  US1139079A: record('Film sheet with inclined edge slots', (g, state, pose) => {
     g.box('base',0,0,0,6.25,6.9,.22);
     g.box('steel',0,3.34,.22,5.2,.15,.19);
     for (const s of [-1,1]) {
@@ -105,7 +115,25 @@ export const models = {
       g.box('support',s*2.92,0,.19,.26,6.66,.16);
       g.solid('support', edge.slice(1).map(([x,z])=>[x,-3.33,z]), edge.slice(1).map(([x,z])=>[x,3.33,z]));
     }
-    g.ribbon('film',[[-2.85,0,.32],[-2.58,0,.225],[2.58,0,.225],[2.85,0,.32]],6.48,[0,1,0]);
+    if (pose.travel === undefined) {
+      g.ribbon('film',[[-2.85,0,.32],[-2.58,0,.225],[2.58,0,.225],[2.85,0,.32]],6.48,[0,1,0]);
+    } else {
+      // A strip enters at the open end. Only the portion between the rails conforms to the platen.
+      const section = (y) => {
+        const restrained = Math.max(0, Math.min(1, (y + 3.67) / .65));
+        return Array.from({ length: 17 }, (_, i) => {
+          const x = (i / 8 - 1) * 2.85;
+          const free = .34 + .57 * (1 - (x / 2.85) ** 2);
+          const supported = .225 + .095 * Math.max(0, (Math.abs(x) - 2.58) / .27);
+          return [x, y, free + (supported - free) * restrained];
+        });
+      };
+      const end = [pose.travel - 3.24, pose.travel + 3.24];
+      const rows = [end[0], ...[-3.67, -3.02].filter((y) => y > end[0] && y < end[1]), end[1]].map(section);
+      for (let j = 1; j < rows.length; j++) for (let i = 1; i < rows[j].length; i++) {
+        g.face('film', [rows[j - 1][i - 1], rows[j - 1][i], rows[j][i], rows[j][i - 1]], false);
+      }
+    }
     if (state === 'section') {
       g.track('film',[[-2.86,0,.34],[-2,0,.74],[0,0,1.03],[2,0,.74],[2.86,0,.34]],.045);
     }
@@ -114,7 +142,7 @@ export const models = {
     ['2','Backing plate and end stop in plan.','working',plan],
     ['3','The angled slots hold the bent edges while the centre hugs the flat plate. The upper trace indicates free curvature.','section',end],
   ])),
-  US1581999A: record('Gates enlargement and contact printer', (g, state) => {
+  US1581999A: record('Gates enlargement and contact printer', (g, state, pose) => {
     const raised = state === 'raised' || state === 'carriage';
     if (state === 'paper') {
       sheet(g,'paper',0,0,.03,8,3.45);
@@ -137,7 +165,7 @@ export const models = {
     g.frame('base',0,0,.25,6.75,7.0,.36,.57);
     g.box('glass',0,0,.32,5.55,5.81,.17);
     sheet(g,'film',0,0,.50,4.92,5.12);
-    const z = raised ? 1.37 : .53;
+    const z = pose.z ?? (raised ? 1.37 : .53);
     sheet(g,'paper',0,0,z,5.36,5.88);
     g.box('moving',0,0,z+.025,5.69,6.0,.25);
     for (const x of [-2.5,2.5]) {
@@ -153,7 +181,7 @@ export const models = {
   f(2, [['II','Side elevation of the carriage and raised support.','raised',side],['III','Platen raising and lowering linkage.','raised',detail]]),
   f(3, [['IV','Section through the assembled printing layers.','working',end],['V','An example mask with an oval opening.','mask',plan],['VI','The negative-bearing mask locates the image behind its border.','negative',iso],['VII','The carriage lock acts against its guide.','carriage',detail]]),
   f(4, [['VIII','Three projected areas paired with contact-printed frames on the paper.','paper',plan],['IX','The vertical position lock holds the support setting.','vertical-lock',end]])),
-  US1829332A: record('Four-point stretching exposure frame', (g, state) => {
+  US1829332A: record('Four-point stretching exposure frame', (g, state, pose) => {
     const isDetail = ['rim','screw'].includes(state);
     if (!isDetail) {
       for (const y of [-3.25,3.25]) roller(g,'film',y,.92,.83,4.92);
@@ -163,7 +191,7 @@ export const models = {
     g.frame('spring',0,0,.36,4.9,5.0,.19,.39);
     for (const [x,y] of [[-2.2,0],[2.2,0],[0,-2.3],[0,2.3]]) g.box('spring',x,y,.53,.46,.43,.11);
     if (state === 'rim') return;
-    const z = state === 'open' ? 1.31 : .645;
+    const z = pose.z ?? (state === 'open' ? 1.31 : .645);
     g.frame('moving',0,0,z,4.7,4.9,.23,.49);
     for (const x of [-1.8,1.8]) {
       shaft(g,x,1.54,z+.23,.10,.88);
@@ -175,8 +203,8 @@ export const models = {
     } else roller(g,'drive',1.54,2.75,.28,3.95);
   }, f(1, [['1','The pressure rim stands clear for film transport.','open',side],['2','The cam lowers the pressure assembly for exposure.','working',side]]),
   f(2, [['3','Clearance in the free position, viewed at the edge.','open',end],['4','The pressure rim engages the high areas first.','working',end],['5','The raised points interrupt the shape of the resilient aperture rim.','rim',detail],['6','A screw sets the pressure without the shutter actuator.','screw',iso]])),
-  US2008982A: record('Hopkins enlarger with interlocked carrier', (g, state) => {
-    const gate = state === 'winding' ? 15 : 0;
+  US2008982A: record('Hopkins enlarger with interlocked carrier', (g, state, pose) => {
+    const gate = pose.angle ?? (state === 'winding' ? 15 : 0);
     if (state === 'machine' || state === 'optics') {
       g.box('base',0,0,0,7.8,7.8,.38);
       g.box('support',-3.24,0,.38,.46,.73,6);
@@ -209,16 +237,17 @@ export const models = {
   f(2, [['2','Plan with the negative gate and reeling arrangement.','working',plan],['3','The carriage drive is visible with the covers removed.','winding',plan]]),
   f(3, [['4','Glass carrier and projection optics in section.','optics',side],['5','The optical axis runs from the negative to the print plane.','optics',iso],['6','In winding position the upper glass swings clear of the strip.','winding',side]]),
   f(4, [['7','The film holder and reels share a carriage.','working',end],['8','The lower carriage plate locates the guide and drive.','winding',plan]])),
-  US2063016A: record('Ames oscillating film gate', (g, state) => {
+  US2063016A: record('Ames oscillating film gate', (g, state, pose) => {
     const moving = state === 'transport';
+    const angle = pose.angle ?? (moving ? 11 : 0);
     g.frame('base',0,0,0,5.65,6.55,.34,.77);
     g.frame('support',0,0,.34,4.18,4.61,.15,.46);
-    sheet(g,'film',0,0,moving ? .60 : .495,3.86,7.34);
+    sheet(g,'film',0,0,pose.height ?? (moving ? .60 : .495),3.86,7.34);
     for (const x of [-1.56,1.56]) {
       g.box('steel',x,0,.49,.20,4.52,.084);
       shaft(g,x,-1.83,.34,.075,.36,'dark');
     }
-    g.around('x',[0,-2.49,.54],moving?11:0,() => {
+    g.around('x',[0,-2.49,.54],angle,() => {
       g.frame('moving',0,0,.60,4.57,4.96,.25,.61);
       for (const x of [-1.56,1.56]) {
         g.box('moving',x,0,.50,.24,3.99,.14);
@@ -227,14 +256,14 @@ export const models = {
     });
     roller(g,'steel',-2.49,.59,.13,5.2);
     g.track('drive',[[2.57,-2.51,.71],[3.15,-1.82,.82],[3.15,-.32,.82]],.23);
-    if (moving) {
+    if (moving || pose.angle !== undefined) {
       for (const x of [-1.56,1.56]) shaft(g,x,.13,.24,.085,.50,'moving');
     }
   }, f(1,[['1','Rear elevation locates the movable plate and the aperture.','working',plan]]),
   f(2,[['2','The rocking film guide clears the rails during pull-down.','transport',side],['5','The aperture frame carries the film reference.','working',plan],['6','The rocking connection and clearance at the edge are visible in section.','transport',end]]),
   f(3,[['3','In printing position the sprung rails press the stationary film.','working',side],['4','Bottom view of the gate and its supporting frame.','working',end]])),
-  US2131926A: record('Camera magazine with moving vacuum back', (g, state) => {
-    const z = state==='winding' ? .30 : .71;
+  US2131926A: record('Camera magazine with moving vacuum back', (g, state, pose) => {
+    const z = pose.z ?? (state==='winding' ? .31 : .708);
     g.frame('base',0,0,0,7.00,9.1,.38,.55);
     g.frame('support',0,0,.45,4.9,4.1,.245,.52);
     g.box('moving',0,0,z-.16,4.17,3.42,.16);
@@ -256,7 +285,7 @@ export const models = {
   f(2,[['2','The side cover is removed to expose the drive.','counter',side],['3','Supply and take-up are carried in the magazine.','winding',end]]),
   f(3,[['4','The positioning plate and its linkage in vertical section.','working',side],['5','The winding clearance at the exposure opening.','winding',detail]]),
   f(4,[['6','Cross section through the positioning assembly and vacuum back.','working',end]])),
-  US2168688A: record('Simms enlarger with cruciform platen', (g, state) => {
+  US2168688A: record('Simms enlarger with cruciform platen', (g, state, pose) => {
     const expose = state!=='shutter';
     const overall = ['machine','stripped'].includes(state);
     if (overall) {
@@ -269,7 +298,11 @@ export const models = {
     }
     const z = overall ? 2.75 : 0;
     g.frame('base',0,0,z,4.05,4.7,.33,.7);
-    sheet(g,'film',0,0,z+.334,2.02,5.50);
+    sheet(g,'film',0,pose.travel ?? 0,z+.334,2.02,5.50);
+    if (pose.travel !== undefined) {
+      g.frame('film',0,pose.travel,z+.337,1.87,1.30,.006,.045);
+      if (pose.light > .02) g.box('light',0,0,z+.345,1.62,1.19,.021);
+    }
     if (state!=='gate' && state!=='stripped') {
       const p = z+.34;
       g.frame('moving',0,0,p,2.69,3.25,.16,.43);

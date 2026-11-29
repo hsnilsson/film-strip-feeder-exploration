@@ -2,11 +2,11 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createPatentModels } from './patent-models.mjs';
 
-export async function createMechanismViews({ root, archive, directory, patents, href, escape }) {
+export async function createMechanismViews({ root, archive, directory, patents, href, escape, modelVersion }) {
   const assets = directory + '/assets/';
   const [raw, models] = await Promise.all([
     readFile(resolve(root, directory, 'views.json'), 'utf8'),
-    createPatentModels({ root, archive, directory, patents, href, escape }),
+    createPatentModels({ root, archive, directory, patents, href, escape, modelVersion }),
   ]);
   const entries = JSON.parse(raw);
   const figures = new Map();

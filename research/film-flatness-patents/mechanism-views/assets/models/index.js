@@ -4,6 +4,8 @@ import { models as transport } from './transport.js';
 import { models as clamps } from './clamps.js';
 import { models as scanners } from './scanners.js';
 import { models as optics } from './optics.js';
+import { attachPlayback } from './sequences.js';
+import { motions } from './motions.js';
 
 const records = { ...early, ...printing, ...transport, ...clamps, ...scanners, ...optics };
 const startingFigures = {
@@ -36,6 +38,7 @@ for (const [id, model] of Object.entries(records)) {
   const label = startingFigures[id];
   model.start = label ? model.figures.findIndex((view) => view.label === label) : 0;
   if (model.start < 0) throw new Error('Unknown starting figure for ' + id);
+  model.playback = attachPlayback(model, motions[id]);
 }
 
 export const getModel = (id) => records[id];

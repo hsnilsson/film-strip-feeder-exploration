@@ -1,12 +1,38 @@
 import { f, record, sheet, roller, shaft, end, side, iso, plan, detail, pile, tray, film, cup, gear } from './shared.js';
+import { swingingStrip } from './swinging-strip.js';
 
 function mount(g,x,y,z,part='steel'){
   g.frame(part,x,y,z,2.90,2.91,.105,.38);
   sheet(g,'film',x,y,z+.026,2.13,2.13);
 }
 
+function slideLoader(g, { load, send, jaw }) {
+  const radians = Math.PI / 180;
+  const travel = send >= 170 ? -.765 + 2.17*Math.sin(load*radians) :
+    Math.max(-.765, .52 + 2.31*Math.sin(Math.min(70.9,send)*radians) - 1.455);
+  g.frame('base',0,.32,.21,6.45,6.70,.28,.39);
+  for (const x of [-1.62,1.62]) {
+    g.box('support',x,.35,.53,.22,4.44,.23);
+    g.box('steel',x,-1.93,.51,.24,1.08,.25);
+    const pressureX = x - Math.sign(x)*jaw;
+    g.box('moving',pressureX,1.34,.61,.23,2.12,.19);
+    g.spring('spring',[x*1.34,1.35,.76],[pressureX,1.35,.76],.12);
+  }
+  g.box('support',0,2.77,.60,3.10,.12,.16);
+  mount(g,0,travel,.638,'moving');
+  const loading = [-2.26,-2.22,.69], returning = [2.18,.52,.69];
+  for (const pin of [loading,returning]) shaft(g,pin[0],pin[1],.49,.13,.36);
+  g.around('z',loading,load,()=>{
+    g.track('moving',[loading,[-1.88,-2.64,.69],[-.39,-2.56,.69],[-.09,-2.22,.69]],.14,.11);
+  });
+  g.around('z',returning,-send,()=>{
+    g.track('drive',[returning,[1.78,.23,.69],[.29,.17,.69],[-.13,.52,.69]],.14,.11);
+  });
+}
+
 export const models = {
-  US5555042A: record('Rotary slide tray, loader and separate return arm',(g,state)=>{
+  US5555042A: record('Rotary slide tray, loader and separate return arm',(g,state,pose)=>{
+    if (pose.send !== undefined) return slideLoader(g,pose);
     const onlyGate=['gate','optics'].includes(state);
     const detached=state==='exploded';
     const wheel=['tray','exploded','machine'].includes(state);
@@ -53,7 +79,7 @@ export const models = {
   f(8,[['7','Plan of the pivots. The second arm sends the mount back to its tray slot.','return',plan]]),
   f(9,[['8','Controller schematic for tray positioning, scan and return. The scene shows the arm and gate controlled by it.','return',iso]])),
 
-  EP0750228A1: record('Photofinishing receptacle sorting and film retainer',(g,state)=>{
+  EP0750228A1: record('Photofinishing receptacle sorting and film retainer',(g,state,pose)=>{
     const retention=state.startsWith('retainer');
     const open=state.endsWith('open');
     const alternate=state.startsWith('retainerB');
@@ -73,12 +99,13 @@ export const models = {
       g.box('support',-1.66,0,.31,.19,2.28,4.31);
       const z=alternate?1.83:2.22;
       shaft(g,-1.37,-.56,.49,.075,3.04,'moving');
-      g.around('z',[-1.36,-.56,z],open?-60:18,()=>{
+      const angle = pose.angle ?? (open?-60:18);
+      g.around('z',[-1.36,-.56,z],angle,()=>{
         g.track('moving',[[-1.36,-.56,z],[-.81,-.56,z],[-.56,.05,z],[-.43,.48,z]],.16);
         g.box('spring',-.43,.48,z-.13,.16,.38,.31);
       });
       g.spring('spring',[-1.42,-.25,z-.50],[-1.42,-.25,z+.21],.13);
-      g.box('film',-.62,.51,.41,.13,1.08,3.53);
+      g.box('film',-.62,.51,.41+(pose.lift ?? 0),.13,1.08,3.53);
       if(alternate) {
         shaft(g,-1.39,.45,.47,.083,3.11,'steel');
         g.sweep('moving',[-1.39,.43,z+.29],[-.76,1.12,z+.29],.16);
@@ -131,7 +158,8 @@ export const models = {
   f(20,[['15A','A second view of the modified retainer in its first position.','retainerB',side],
     ['15B','The arm and guide in the other position.','retainerB-open',side]])),
 
-  US6556276B2: record('Strip hopper with swinging sucker and closing nip',(g,state)=>{
+  US6556276B2: record('Strip hopper with swinging sucker and closing nip',(g,state,pose)=>{
+    if (pose.swing !== undefined) return swingingStrip(g, pose);
     if(state==='negative'){
       sheet(g,'film',0,0,.45,2.62,8.42);
       for(const x of [-1.06,1.06]) for(let y=-3.90;y<4.0;y+=.46) g.box('dark',x,y,.45,.16,.21,.032);
@@ -171,12 +199,12 @@ export const models = {
     ['4B','End view of the spring-squared hopper and guides.','pickup',end],
     ['5','A conventional strip has image frames and rows of perforations.','negative',plan]])),
 
-  EP1267203B1: record('Slide cartridge with rising separator projection',(g,state)=>{
+  EP1267203B1: record('Slide cartridge with rising separator projection',(g,state,pose)=>{
     const close=['lip','lip-work'].includes(state);
     const loaded=state==='pick'||state==='lift'||state==='lip-work';
     const lift=state==='lift'||state==='lip-work';
     const frameZ=.64;
-    const travel=state==='pick'?.36:lift?1.13:0;
+    const travel=pose.slide ?? (state==='pick'?.36:lift?1.13:0);
     const rear=-1.38;
     if(close){
       mount(g,0,travel,frameZ,'moving');
@@ -192,12 +220,12 @@ export const models = {
     for(const x of [-1.46,1.46]) g.box('steel',x,0,.35,.46,3.03,.28);
     for(let i=1;i<=7;i++) {
       const z=frameZ+i*.14;
-      g.around('x',[0,rear,z],i===1&&lift?9:0,()=>mount(g,0,0,z,'steel'));
+      g.around('x',[0,rear,z],i===1 ? (pose.tilt ?? (lift?9:0)) : 0,()=>mount(g,0,0,z-(pose.settle ?? 0),'steel'));
     }
-    mount(g,0,travel,frameZ,'moving');
+    mount(g,0,pose.mount ?? travel,frameZ,'moving');
     g.box('moving',0,rear+travel,.32,2.24,2.45,.22);
     g.box('moving',0,rear-.01+travel,.54,2.27,.21,.16);
-    const z=lift?.79:.55;
+    const z=pose.projection ?? (lift?.79:.55);
     g.sweep('moving',[0,rear-.28+travel,.49],[0,rear+.06+travel,z],.35,.21);
     g.box('spring',0,1.59,.70,2.95,.18,.56);
     g.spring('spring',[0,1.72,1.15],[0,1.95,1.56],.16);

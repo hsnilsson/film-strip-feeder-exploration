@@ -1,17 +1,22 @@
 import { figures as f, record, sheet, roller, shaft, iso, plan, end, side, detail } from './geometry.js';
 
 export const models = {
-  US5461492A: record('Dual-gate scanner with movable light integrator', (g,state) => {
+  US5461492A: record('Dual-gate scanner with movable light integrator', (g,state,pose) => {
     const slide=state.startsWith('slide');
     const slideOnly=state==='slide-part';
     const x=slide?1.87:-1.83;
     if (!slideOnly) {
       g.frame('base',0,0,0,9.19,7.48,.39,.43);
-      g.frame('support',-1.83,0,.41,4.25,5.50,.33,.65);
-      sheet(g,'film',-1.83,0,.75,3.03,7.84);
+      const track = -1.83 + (pose.carriage ?? 0);
+      g.frame('support',track,0,.41,4.25,5.50,.33,.65);
+      sheet(g,'film',track,pose.film ?? 0,.75,3.03,7.84);
       for (const y of [-3.05,3.05]) {
-        roller(g,'moving',y,.65,.30,3.5,-1.83);
-        roller(g,'steel',y,1.26,.30,3.5,-1.83);
+        roller(g,'moving',y,.45,.30,3.5,track);
+        roller(g,'steel',y,1.06,.30,3.5,track);
+      }
+      if (pose.film !== undefined) {
+        g.frame('film',track,pose.film,.754,2.8,1.13,.008,.05);
+        for (const y of [-1.45,1.45]) g.box('spring',track,y,.75+pose.clearance,3.21,.22,.17);
       }
       if (state==='pre' || state==='feed') shaft(g,-1.83,-1.77,.89,.25,1.82,'glass');
       if (state==='withdraw') g.ribbon('film',[[-1.83,1.49,.76],[-1.83,2.85,1.0],[-2.7,3.7,1.40]],2.97);
@@ -42,7 +47,7 @@ export const models = {
   f(12,[['11','The integrator is now over the slide rather than the strip.','slide',end]]),
   f(13,[['12','Front perspective of the slide gate and supporting frame.','slide-part',iso],['13','Rear perspective shows the same cassette contact from the other side.','slide-part',[-147,40,1]]]),
   f(14,[['14','Top plan view of the slide gate.','slide-part',plan],['15','Bottom plan view of the slide gate.','slide-part',[0,-86,1]],['16','Front elevation comparing the film reference and the holder.','slide-part',end]])),
-  EP0588308B1: record('Arcuate scanner gate and conforming laminate', (g,state) => {
+  EP0588308B1: record('Arcuate scanner gate and conforming laminate', (g,state,pose) => {
     const yoke=state.startsWith('yoke');
     const raised=['open','exploded','yoke-exploded'].includes(state);
     const strip=state.startsWith('strip');
@@ -56,23 +61,26 @@ export const models = {
       g.ribbon('film',arc(0,.010),3.99);
     }
     if (state==='gate') return;
-    const lift=raised?1.04:.019;
+    const lift=raised?1.04:.047;
     const explode=state.includes('exploded')?.85:0;
-    for (const x of [-1.52,1.52]) g.track('spring',arc(x,lift),.41,.072);
-    for (const y of [-1.53,1.53]) g.box('spring',0,y,1.19+lift,2.70,.34,.072);
-    if (strip) {
-      g.ribbon('film',arc(0,0),3.9);
-      if (state==='strip-paper') {
-        g.ribbon('paper',arc(1.99,.020),.49);
-        g.track('spring',arc(2.05,.055),.28,.065);
+    g.around('x',[0,3.22,1.87],pose.angle ?? 0,() => {
+      for (const x of [-1.52,1.52]) g.track('spring',arc(x,lift),.41,.072);
+      for (const y of [-1.53,1.53]) g.box('spring',0,y,1.19+lift,2.70,.34,.072);
+      if (strip) {
+        g.ribbon('film',arc(0,0),3.9);
+        if (state==='strip-paper') {
+          g.ribbon('paper',arc(1.99,.020),.49);
+          g.track('spring',arc(2.05,.055),.28,.065);
+        }
       }
-    }
-    if (state==='laminate' || strip) return;
-    g.frame('moving',0,0,1.39+lift+explode,4.48,4.20,.22,.47);
-    for (const x of [-1.65,1.65]) g.sweep('support',[x,-1.51,1.42+lift],[x,2.81,1.72+lift+explode],.23,.18);
-    if (state==='flexure') return;
-    const distance=yoke?.50:1.11;
-    for (const x of [-distance,distance]) g.track('moving',[[x,1.03,1.60+lift],[x,3.23,1.87],[x,4.02,1.87]],.26,.21);
+      if (state==='laminate' || strip) return;
+      g.frame('moving',0,0,1.39+lift+explode,4.48,4.20,.22,.47);
+      for (const x of [-1.65,1.65]) g.sweep('support',[x,-1.51,1.42+lift],[x,2.81,1.72+lift+explode],.23,.18);
+      if (state==='flexure') return;
+      const distance=yoke?.50:1.11;
+      for (const x of [-distance,distance]) g.track('moving',[[x,1.03,1.60+lift],[x,3.23,1.87],[x,4.02,1.87]],.26,.21);
+    });
+    if (only) return;
     roller(g,'steel',3.22,1.87,.14,3.9);
     if (yoke) {
       g.box('support',0,2.81,1.72,2.95,1.00,.22);
@@ -103,7 +111,7 @@ export const models = {
   f(27,[['18','The underside of the yoke and contact frame.','yoke',[-147,-40,1]]]),
   f(28,[['19','The yoke and the contact frame with the solenoid mounting block removed.','yoke',[-145,43,1]]]),
   f(29,[['20','Solenoid, pivot and the released contact frame in profile.','yoke-drive',side]])),
-  US5812245A: record('Asynchronous motion-picture contact printer', (g,state) => {
+  US5812245A: record('Asynchronous motion-picture contact printer', (g,state,pose) => {
     if (state==='control-disc' || state==='position-disc') {
       const steps=state==='control-disc'?16:24;
       const r=2.41;
@@ -118,13 +126,13 @@ export const models = {
       return;
     }
     const parted=['open','register'].includes(state);
-    const z=parted?1.82:.95;
+    const z=pose.z ?? (parted?1.82:.95);
     g.frame('base',0,0,0,8.7,8.7,.39,.46);
     g.box('support',0,0,.47,4.97,2.39,.36);
     g.box('glass',0,0,z,4.97,2.39,.30);
     for (const x of [-2.00,2.00]) {
       shaft(g,x,0,z+.31,.18,.7,'drive');
-      if (state==='register') shaft(g,x,.50,.77,.065,.20,'moving');
+      if (state==='register') shaft(g,x,.50,.69,.065,pose.pin ?? .28,'moving');
     }
     for (const y of [-3.26,3.26]) {
       roller(g,'film',y,1.48,.94,3.51);
@@ -143,12 +151,12 @@ export const models = {
   f(7,[['5','Elevation through the registering portion of the gate.','register',end]]),
   f(8,[['6','The control disk provides indexed cues.','control-disc',plan],['7','The positioning disk adds peripheral vanes separated by gaps.','position-disc',plan]]),
   f(9,[['8','Controller and drive flow chart. The model shows the controller relative to the transport it synchronises.','control',iso]])),
-  US5822045A: record('Film gate with long outside-margin strips', (g,state) => {
-    const z=state==='open'?.91:.45;
+  US5822045A: record('Film gate with long outside-margin strips', (g,state,pose) => {
+    const z=pose.z ?? (state==='open'?.91:.45);
     g.frame('base',0,0,0,6.75,7.7,.42,.70);
     for (const x of [-2.55,2.55]) g.box('support',x,0,.42,.35,7.34,.37);
     if (state==='channel') return;
-    const a=state==='open'?.48:0;
+    const a=pose.curl ?? (state==='open'?.48:0);
     const film=Array.from({length:13},(_,i)=>{const t=i/6-1;return [0,4.06*t,.43+a*t*t*t*t];});
     g.ribbon('film',film,4.60);
     for (const x of [-2.02,2.02]) {
@@ -169,11 +177,27 @@ export const models = {
   f(5,[['4B','The channel and central aperture with the movable members removed.','channel',iso]]),
   f(6,[['5','The optics look through the film and the central opening.','scanner',side]]),
   f(7,[['6','The scanner retains the film gate beside the optical unit.','scanner',iso]])),
-  EP0935160A1: record('Gretag format-changing transport and scanner', (g,state) => {
+  EP0935160A1: record('Gretag format-changing transport and scanner', (g,state,pose) => {
     const swap=state==='formatB' || state==='driveB';
     const path=state.startsWith('path');
     const shift=swap?.63:0;
     g.frame('base',0,0,0,7.8,7.75,.37,.46);
+    if (pose.platform !== undefined) {
+      const p = pose.platform;
+      g.box('support',0,p+1.17,.38,6.35,6.26,.43);
+      for (const [lane,width] of [[0,1.97],[2.39,1.40]]) for (const s of [-1,1]) {
+        const y = p+lane;
+        g.box('moving',s*width,y,.81,.29,2.04,.18);
+        roller(g,'steel',y-.81,1.10,.28,.89,s*width);
+      }
+      for (const y of [-2.79,2.79]) {
+        roller(g,'steel',y,.57,.14,7.18);
+        g.cylinder('drive',[3.20,y,.57],[4.04,y,.57],.35);
+      }
+      sheet(g,'film',0,pose.film,.997,2.68,4.31);
+      g.box('light',0,0,1.28,4.51,.12,.25);
+      return;
+    }
     g.box('support',0,shift,.38,6.31,4.76,.39);
     for (const s of [-1,1]) {
       const x=s*(swap?1.40:1.97);
@@ -206,15 +230,15 @@ export const models = {
   f(14,[['9','View across the platform and shaft supports.','driveB',side]]),
   f(15,[['10','The film scanner is housed in an integrated minilab.','machine']]),
   f(16,[['11','Film routing within the minilab system.','machine',side]])),
-  US6002469A: record('Copy master tensioner with travelling counter-bearing', (g,state) => {
+  US6002469A: record('Copy master tensioner with travelling counter-bearing', (g,state,pose) => {
     const wide=state==='working';
-    const disp=wide?.25:0;
+    const disp=pose.reach ?? (wide?.25:0);
     g.frame('base',0,0,0,7.47,6.81,.45,.75);
     sheet(g,'film',disp/2,0,.457,4.64+disp,7.19);
     g.box('support',-2.01,0,.43,.53,5.17,.035);
-    g.box('moving',-2.01,0,wide?.461:.78,.48,4.98,.20);
+    g.box('moving',-2.01,0,pose.left ?? (wide?.461:.78),.48,4.98,.20);
     g.cylinder('support',[1.95+disp,-2.71,.29],[1.95+disp,2.71,.29],.165);
-    g.box('moving',1.95+disp,0,wide?.464:.78,.47,4.98,.20);
+    g.box('moving',1.95+disp,0,pose.right ?? (wide?.464:.78),.47,4.98,.20);
     for (const y of [-1.82,1.82]) {
       g.track('moving',[[1.95+disp,y,.64],[2.91,y,.78],[3.40,y+.24,1.25]],.22);
       g.track('spring',[[3.3,y-.62,1.1],[2.97,y-.13,.87],[2.85,y+.37,.72]],.13,.064);

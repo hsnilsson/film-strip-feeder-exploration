@@ -6,7 +6,7 @@ const materials = {
 };
 
 // All geometry is illustrative. X runs across the film, Y along it, and Z up.
-export function holderFaces(seated) {
+export function holderFaces(degrees) {
   const faces = [];
 
   function prism(section, fromY, toY, material) {
@@ -32,7 +32,7 @@ export function holderFaces(seated) {
 
   // The strip is trapped between a rough foot and the base, under the free flange lip.
   const surfaceZ = .045;
-  const halfAngle = seated ? 0 : Math.PI / 10;
+  const halfAngle = degrees * Math.PI / 180;
   const cos = Math.cos(halfAngle);
   const sin = Math.sin(halfAngle);
   const grip = [[2.12, -.06], [2.49, -.06], [2.53, .16], [2.42, .27], [2.12, .21]];
@@ -73,8 +73,9 @@ export function holderFaces(seated) {
   }
 
   // Nearly the same projected width in both states. The bow is exaggerated for legibility.
-  const filmWidth = seated ? 2.60 : 2.59;
-  const filmZ = (x) => surfaceZ + (seated ? 0 : .16 * Math.max(0, 1 - (x / 2.15) ** 2));
+  const bow = degrees / 18;
+  const filmWidth = 2.60 - .01 * bow;
+  const filmZ = (x) => surfaceZ + .16 * bow * Math.max(0, 1 - (x / 2.15) ** 2);
 
   for (let column = 0; column < 24; column++) {
     const left = filmWidth * (column / 12 - 1);

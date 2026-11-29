@@ -1,7 +1,37 @@
 import { f, record, sheet, roller, shaft, end, side, iso, plan, detail, pile, tray, film, gear, belt } from './shared.js';
+import { sheetOnPath } from './sheet-path.js';
+
+function pendulumFeed(g, { position, wedge, peel, fall }) {
+  const lower = 1.31, upper = 5.03, halfWidth = 2.26;
+  const tilt = (z) => .04 + .205*(z-lower);
+  g.frame('base',0,0,0,5.62,3.28,.23,.31);
+  for (const x of [-2.38,2.38]) {
+    g.sweep('support',[x,-.61,lower],[x,.16,upper],.23,.19);
+    g.box('support',x,-.22,.37,.23,.30,4.65);
+  }
+  g.sweep('support',[-2.25,-.31,1.24],[2.25,-.31,1.24],.52,.13);
+  for (let i = 7; i >= 0; i--) {
+    const cut = (i % 2 ? .64 : -.64);
+    const y = -.072*i, drop = i ? 0 : fall;
+    const bend = i ? 0 : peel;
+    const edge = (z) => [y+tilt(z)+bend*(1-(z-lower)/(upper-lower)*.76), z-drop];
+    const draw = (left, right, path) => film(g,path,right-left,i ? 'glass' : 'film',(left+right)/2);
+    draw(-halfWidth,halfWidth,[edge(lower+.13),edge(upper)]);
+    draw(-halfWidth,cut-.16,[edge(lower),edge(lower+.13)]);
+    draw(cut+.16,halfWidth,[edge(lower),edge(lower+.13)]);
+  }
+  const pivot = [position,.94,4.48];
+  g.cylinder('steel',[-2.45,.94,4.48],[2.45,.94,4.48],.101);
+  g.cylinder('moving',[position-.15,.94,4.48],[position+.15,.94,4.48],.15);
+  const z = pivot[2] - Math.sqrt(3.31**2 - (wedge-pivot[1])**2);
+  g.sweep('moving',pivot,[position,wedge,z+.09],.18,.15);
+  const x = position;
+  g.solid('moving',[[x-.115,wedge,z],[x+.115,wedge,z],[x+.115,wedge-.20,z+.10],[x-.115,wedge-.20,z+.10]],
+    [[x-.115,wedge,z+.18],[x+.115,wedge,z+.18],[x+.115,wedge-.20,z+.12],[x-.115,wedge-.20,z+.12]]);
+}
 
 export const models = {
-  US3966189A: record('Self-tightening toggle retard pad', (g,state) => {
+  US3966189A: record('Self-tightening toggle retard pad', (g,state,pose) => {
     const reverse=state==='reverse';
     const bypass=state==='bypass';
     const zipped=state==='towed';
@@ -15,16 +45,19 @@ export const models = {
         belt(g,{from:-1.99,to:1.05,z:1.77,radius:.45,width:2.96});
       });
       const pivot=[0,1.40,.69];
-      const angle=reverse?24:bypass?39:-5;
+      const angle=pose.pad ?? (reverse?24:bypass?39:-5);
       g.around('x',pivot,angle,()=>{
         g.track('moving',[[0,1.40,.69],[0,1.44,.92],[0,1.22,1.18],[0,.99,1.32],[0,.71,1.34]],3.11,.12);
-        g.box('spring',0,.91,1.34,3.19,.61,.10);
+        g.box('spring',0,.91,pose.pad === undefined ? 1.34 : 1.19,3.19,.61,.10);
       });
       roller(g,'steel',1.40,.69,.095,4.5);
       g.spring('spring',[1.58,1.32,.74],[1.58,2.08,.39],.12);
       if(state!=='empty') {
-        const curve=state==='buckle'?.50:state==='assist'?.31:.12;
-        film(g,[[-4.12,1.04],[-1.21,1.06],[-.21,1.30],[.80,1.33],[1.39,1.33],[2.09,1.31+curve],[2.83,1.30],[3.77,1.30]],4.36,'paper');
+        const curve=pose.buckle ?? (state==='buckle'?.50:state==='assist'?.31:.12);
+        const route = [[-4.30,1.04],[-1.21,1.06],[-.21,1.30],[.80,1.33],[1.39,1.33],
+          [2.09,1.31+curve],[2.83,1.30],[4.55,1.30]];
+        if (pose.lead === undefined) film(g,route,4.36,'paper');
+        else sheetOnPath(g,route,pose.lead,4.1,4.36);
       }
       if(zipped) {
         for(const x of [-1.48,1.48]) g.around('z',[x,2.93,1.1],x>0?-8:8,()=>{
@@ -73,13 +106,14 @@ export const models = {
     ['15A','One belt feeds from above the tray toward registration.','both',side],
     ['15B','The opposite belt can feed from below.','both',[-86,23,1]]])),
 
-  US4179114A: record('Cam-sequenced pin and film bow', (g,state) => {
+  US4179114A: record('Cam-sequenced pin and film bow', (g,state,pose) => {
     const touch=state==='touch', bow=state==='bow';
     tray(g,{y:-.54,length:6.73,wall:.97});
     const top=pile(g,{y:-.63,length:6.30,height:.64,part:'film'});
-    const y=bow ? .89 : 1.35;
-    film(g,[[-3.75,top],[-1.3,top],[-.32,top+(bow?.53:0)],[.56,top+(bow?.60:0)],
-      [y,top],[2.50-(bow?.41:0),top]],4.48);
+    const y=pose.y ?? (bow ? .89 : 1.35);
+    const arch=pose.arch ?? (bow ? 1 : 0);
+    film(g,[[-3.75,top],[-1.3,top],[-.32,top+arch*.53],[.56,top+arch*.60],
+      [y,top],[2.50-arch*.41,top]],4.48);
     for(const x of [-2.61,2.61]){
       g.box('support',x,.36,.25,.22,6.2,.24);
       g.sweep('support',[x,-1.58,.44],[x,-.51,1.72],.23);
@@ -87,11 +121,14 @@ export const models = {
       gear(g,x,1.22,2.24,.92,.21,'drive');
     }
     roller(g,'steel',1.22,2.24,.16,5.50);
-    const pointZ=touch||bow?top:top+.50;
+    const pointZ=top + (pose.pin ?? (touch||bow?0:.50));
     for(const x of [-1.55,1.55]){
       g.sweep('moving',[x,1.14,2.25],[x,y-.15,pointZ+.33],.18);
       g.cylinder('steel',[x,y-.15,pointZ+.34],[x,y,pointZ],.064);
-      if(bow) g.track('moving',[[x,2.64,pointZ+.12],[x,1.13,pointZ+.10],[x,.62,pointZ+.29]],.32,.12);
+      if(bow || pose.guide !== undefined) {
+        const travel = pose.guide ?? 0;
+        g.track('moving',[[x,2.64+travel,top+.12],[x,1.13+travel,top+.10],[x,.62+travel,top+.29]],.32,.12);
+      }
     }
     for(const z of [1.22,1.73]) roller(g,'drive',3.03,z,.24,4.78);
   },f(1,[['drawing cover','The cover shows the cam body, its lever and the cassette in side section.','working',side]]),
@@ -100,7 +137,8 @@ export const models = {
   f(3,[['2','The cam holds the pin clear in the starting position.','working',side],
     ['3','The pin bears on the upper film margin just before the cam moves it along the sheet.','touch',side]])),
 
-  US4239202A: record('Pendulum-plough dispenser for notched X-ray film', (g,state) => {
+  US4239202A: record('Pendulum-plough dispenser for notched X-ray film', (g,state,pose) => {
+    if (pose.fall !== undefined) return pendulumFeed(g,pose);
     const lift=state==='detail';
     const reach=state==='peel' || lift;
     if(!lift) {
@@ -136,7 +174,7 @@ export const models = {
   f(3,[['3','The stack support and its plough engagement in elevation.','detail',iso],
     ['4','In section the moving plough enters the exposed notch and separates the outer sheet.','detail',side]])),
 
-  US4365793A: record('Darkslide cavity and bottom roller feeder', (g,state) => {
+  US4365793A: record('Darkslide cavity and bottom roller feeder', (g,state,pose) => {
     if(state==='seal'){
       g.frame('dark',0,0,0,5.41,4.96,.38,.55);
       g.box('spring',0,2.07,.37,4.63,.74,.72);
@@ -145,10 +183,11 @@ export const models = {
     }
     const magazine=['magazine','tall'].includes(state);
     const load=['open','insert','drop'].includes(state);
-    tray(g,{width:5.62,length:6.47,wall:1.47});
+    tray(g,{width:5.62,length:6.47,wall:pose.drawer === undefined ? 1.47 : .57});
     const z=state==='tall'?1.85:.65;
-    pile(g,{y:-.51,z:.31,width:4.67,length:4.61,height:z,part:'film'});
-    const darkY=load?-3.38:-.57;
+    const clearance = pose.drop ?? 0;
+    pile(g,{y:-.51,z:.31+clearance,width:4.67,length:4.61,height:z,part:'film'});
+    const darkY=pose.drawer ?? (load?-3.38:-.57);
     g.box('dark',0,darkY,magazine?z+.50:1.82,5.44,4.68,.11);
     g.box('moving',0,darkY-2.30,1.94,1.18,.26,.18);
     if(magazine){ g.frame('support',0,-.50,.26,5.12,5.01,z+.24,.26); return; }
@@ -156,8 +195,9 @@ export const models = {
     // The blade's low edge sits above the roller tangent by approximately one film thickness.
     g.box('steel',0,2.25,.846,4.89,.113,.87);
     if(state==='feed'||state==='machine'||state==='interface'){
-      const track=[[-2.77,.335],[.95,.335],[1.80,.61],[2.28,.801],[2.67,.76],[3.62,.62],[4.54,.62]];
-      film(g,track,4.59);
+      const track=[[-2.93,.335],[.95,.335],[1.80,.61],[2.28,.801],[2.67,.76],[3.62,.625],[5.31,.625]];
+      if (pose.lead === undefined) film(g,track,4.59);
+      else if (clearance < .025) sheetOnPath(g,track,pose.lead,4.59,4.59);
       g.box('dark',0,3.47,.56,5.2,.42,.07);
       for(const z of [.42,.83]) roller(g,'drive',4.12,z,.20,4.65);
       g.cylinder('steel',[2.41,2.28,.48],[2.92,2.28,.48],.14);
@@ -180,8 +220,7 @@ export const models = {
   f(8,[['12A','Light-tight interface between the feeder and the adjacent processor.','interface',iso],
     ['12B','Shaped foam block around the processor interface.','seal',detail]])),
 
-  EP0521459A1: record('Upright roller-fed film magazine', (g,state) => {
-    const x=0;
+  EP0521459A1: record('Upright roller-fed film magazine', (g,state,pose) => {
     g.box('base',0,0,0,5.56,3.24,.27);
     for(const s of [-1,1]) g.box('support',s*2.67,-.65,.27,.19,1.83,6.18);
     for(let i=0;i<10;i++) {
@@ -194,12 +233,15 @@ export const models = {
     roller(g,'support',.41,1.71,.43,4.86);
     g.sweep('support',[-2.48,-1.23,1.58],[2.48,-1.23,1.58],.24,.33);
     g.track('support',[[0,-1.43,1.61],[0,-.97,1.48],[0,-.54,1.16],[0,-.12,.91]],4.78,.18);
-    film(g,[[-.83,5.86],[-.99,2.77],[-1.01,1.60],[-.89,1.45],[-.48,1.10],[.19,.82],[.92,.76]],4.75);
+    const route=[[-.73,6.12],[-1.025,2.77],[-1.01,1.60],[-.89,1.45],[-.48,1.14],
+      [-.12,1.16],[.36,1.277],[.83,1.28],[1.79,1.28]];
+    if (pose.lead === undefined) film(g,route,4.75);
+    else sheetOnPath(g,route,pose.lead,4.14,4.75);
     if(state==='overview') g.box('base',2.62,-.39,.27,.22,2.34,6.16);
   },f(1,[['drawing cover','The abstract drawing shows the upright stack, pressing lever and film exit.','overview',side]]),
   f(4,[['drawing','The driven roller buckles the selected film over the wedge. The exit throat intentionally accommodates more than one film thickness.','working',[76,29,1]]])),
 
-  EP0405466B1: record('Offset pick roller, dam and retard pad', (g,state) => {
+  EP0405466B1: record('Offset pick roller, dam and retard pad', (g,state,pose) => {
     const force=state==='diagram';
     const late=state==='delivery';
     const manual=state==='manual';
@@ -208,7 +250,7 @@ export const models = {
       g.around('x',[0,-3.78,.65],11,()=>{
         tray(g,{y:-1.68,z:.18,length:5.13,width:5.39,wall:.91});
         const top=pile(g,{z:.43,y:-1.66,length:4.88,height:.65});
-        film(g,[[-4.06,top],[-.12,top],[.69,top-.12]],4.43,'paper');
+        if (pose.lead === undefined) film(g,[[-4.06,top],[-.12,top],[.69,top-.12]],4.43,'paper');
       });
       if(!force){
         g.spring('spring',[0,-2.04,.18],[0,-2.04,.52],.21);
@@ -218,7 +260,11 @@ export const models = {
       g.sweep('support',[-2.38,1.06,1.1],[2.38,1.06,1.1],.19,.30);
       g.box('spring',0,1.29,.978,4.63,.49,.11);
       g.spring('spring',[0,1.31,.49],[0,1.31,.98],.15);
-      if(late||manual) film(g,[[.02,1.68],[.69,1.34],[1.04,1.14],[1.44,1.083],[2.79,1.08],[3.86,1.08]],4.38,'paper');
+      if (pose.lead !== undefined) {
+        const route = [[-4.09,1.015],[-1.84,1.438],[.07,1.793],[.128,1.728],[.158,1.54],
+          [.22,1.396],[.40,1.229],[.68,1.138],[1.23,1.085],[2.79,1.08],[4.56,1.08]];
+        sheetOnPath(g,route,pose.lead,4.35,4.38);
+      } else if(late||manual) film(g,[[.02,1.68],[.69,1.34],[1.04,1.14],[1.44,1.083],[2.79,1.08],[3.86,1.08]],4.38,'paper');
     }
     if(late||manual||detailOnly||state==='control'){
       for(const z of [.84,1.32]) roller(g,'drive',2.79,z,.23,4.63);

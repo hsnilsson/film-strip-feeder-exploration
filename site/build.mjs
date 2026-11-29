@@ -6,7 +6,7 @@ import GithubSlugger from 'github-slugger';
 import MarkdownIt from 'markdown-it';
 import { parseFragment, serialize } from 'parse5';
 import { createMechanismViews } from './mechanism-views.mjs';
-import { createPatentModels } from './patent-models.mjs';
+import { createPatentModels, modelAssets } from './patent-models.mjs';
 import { legalStatusLink, statusOptions } from './patent-status.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -76,11 +76,16 @@ function href(from, to) {
 
 const flatnessArchive = archives.find(({ directory }) => directory === flatnessDirectory);
 const pickupArchive = archives.find(({ directory }) => directory === pickupDirectory);
+const modelModules = await modelAssets(root, [
+  ...(outputs.has(mechanismPage) || outputs.has(pickupModelsPage) ? [mechanismDirectory] : []),
+  ...(outputs.has(pickupModelsPage) ? [pickupModelsDirectory] : []),
+]);
+const modelVersion = modelModules.query;
 const mechanics = outputs.has(mechanismPage) ? await createMechanismViews({
-  root, archive: flatnessDirectory, directory: mechanismDirectory, patents: flatnessArchive.catalog.patents, href, escape,
+  root, archive: flatnessDirectory, directory: mechanismDirectory, patents: flatnessArchive.catalog.patents, href, escape, modelVersion,
 }) : null;
 const pickupModels = outputs.has(pickupModelsPage) ? await createPatentModels({
-  root, archive: pickupDirectory, directory: pickupModelsDirectory, patents: pickupArchive.catalog.patents, href, escape,
+  root, archive: pickupDirectory, directory: pickupModelsDirectory, patents: pickupArchive.catalog.patents, href, escape, modelVersion,
   registry: await import('../research/film-pickup-and-separation-patents/mechanism-views/assets/models/index.js'),
 }) : null;
 
@@ -267,6 +272,7 @@ await Promise.all([
   cp(resolve(dirname(require.resolve('mermaid/package.json')), 'dist/mermaid.min.js'), resolve(out, 'site-assets/mermaid.min.js')),
   writeFile(resolve(out, '.nojekyll'), ''),
 ]);
+await modelModules.write(out);
 for (const { catalogFile, catalog } of archives) {
   await mkdir(dirname(resolve(out, catalogFile)), { recursive: true });
   await writeFile(resolve(out, catalogFile), JSON.stringify(catalog, null, 2) + '\n');

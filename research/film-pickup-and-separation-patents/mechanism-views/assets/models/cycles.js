@@ -20,7 +20,7 @@ function cycle(camera, focus, chapters, changes, draw) {
       const eased = t * t * (3 - 2 * t);
       const current = Object.fromEntries(Object.keys(from).map((part) => [part, mix(from[part], to[part], eased)]));
       const scene = makeScene();
-      draw(scene, current);
+      draw(scene, current, time);
       return scene.faces;
     },
   };
@@ -280,4 +280,28 @@ export const playback = {
     [10.57,{ release:.17 }],
     [12.10,{ feed:1.62 }],
   ], heelBend),
+
+  WO2007019045A1: cycle([75,27,1.14], [0,.20,1.75,4.14], [
+    [0,'5','Heel contact','The spring-loaded heel comes down to the film pack, setting the pickup reference.'],
+    [1.65,'6','Engage suction','The cups seal on the presented film edge while the heel still holds the pack.'],
+    [3.1,'8','Bend and oscillate','The drive oscillates the captured edge about the bent position. The motion is slowed here to show the parts moving.'],
+    [6.7,'10','Lift and level','After the oscillation stops, the heel releases the pack and the film edge rises above the open nip.'],
+    [9.3,'11','Close the idler and hand off','The idler closes onto the strip at the drive roller. Vacuum then releases so the transport can advance it.'],
+  ], [
+    [0,{ tilt:0,lift:.72,travel:0,leveling:0,filmTilt:0,filmLift:0,filmTravel:0,gap:.28,release:0,feed:0,oscillate:0 }],
+    [1.65,{ lift:0 }],
+    [2.15,{}],
+    [3.1,{ tilt:90,filmTilt:90 }],
+    [3.6,{ oscillate:4 }],
+    [6.15,{}],
+    [6.7,{ oscillate:0 }],
+    [7.9,{ lift:1.18,filmLift:1.18,leveling:1 }],
+    [9.3,{ tilt:0,filmTilt:0,travel:.94,filmTravel:.94 }],
+    [10.05,{ gap:0 }],
+    [10.63,{ release:.17 }],
+    [12.1,{ feed:1.5 }],
+  ], (g, pose, time) => {
+    const swing = pose.oscillate * Math.sin((time - 3.1) * Math.PI * 4.2);
+    heelBend(g, { ...pose, tilt:pose.tilt + swing, filmTilt:pose.filmTilt + swing });
+  }),
 };

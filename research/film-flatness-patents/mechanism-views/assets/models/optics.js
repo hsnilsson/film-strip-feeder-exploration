@@ -3,7 +3,7 @@ import { figures as f, record, sheet, roller, shaft, iso, plan, end, side, detai
 const lens = (g,z,r=.63) => shaft(g,0,0,z,r,.18,'glass');
 
 export const models = {
-  US6020952A: record('Opposed air-bearing film scanner', (g,state) => {
+  US6020952A: record('Opposed air-bearing film scanner', (g,state,pose) => {
     const optics = ['transmit','single','reflect','fibre'].includes(state);
     const opened=state==='grooves';
     const z=opened?1.58:.73;
@@ -15,7 +15,10 @@ export const models = {
         g.sweep('air',[x,q-.59,z-.013],[x,q+.59,z-.013],.075,.06);
       }
     }
-    sheet(g,'film',0,0,.587,4.15,6.81);
+    sheet(g,'film',0,pose.travel ?? 0,.587,4.15,6.81);
+    if (pose.travel !== undefined) {
+      g.box('film',0,pose.travel,.588,4.10,.11,.004);
+    }
     for (const y of [-2.46,2.46]) roller(g,'moving',y,.37,.21,4.44);
     if (!opened) {
       for (const x of [-2.34,2.34]) g.spring('spring',[x,1.07,z+.43],[x,1.07,1.67],.18);
@@ -38,7 +41,7 @@ export const models = {
   f(4,[['4','Single-aperture scanner embodiment.','single',side]]),
   f(5,[['5','Reflective illumination arrangement.','reflect',iso]]),
   f(6,[['6','A fibre bundle collects image light from the air-supported film.','fibre',iso]])),
-  US6304315B2: record('Continuous optical film printer with common shaft', (g,state) => {
+  US6304315B2: record('Continuous optical film printer with common shaft', (g,state,pose) => {
     const prior=state.startsWith('prior');
     const rays=state==='optical' || state==='aperture';
     if (prior) {
@@ -56,6 +59,11 @@ export const models = {
     for(const x of [-1.63,1.63]) {
       roller(g,'support',0,1.74,1.73,2.83,x);
       g.ribbon(x<0?'film':'paper',g.arc([x,0,1.74],1.748,-15,178),2.58);
+      if (pose.phase !== undefined) {
+        for (let a = -12 + pose.phase % 31; a < 176; a += 31) {
+          g.ribbon(x<0?'film':'glass',g.arc([x,0,1.74],1.751,a,a+1.8,3),2.39);
+        }
+      }
     }
     g.cylinder('steel',[-3.18,0,1.74],[3.18,0,1.74],.19);
     if (!rays) {
@@ -73,13 +81,17 @@ export const models = {
   f(4,[['3A','Prior-art numerical-aperture diagram. The scene locates the single copying line.','prior-aperture',end],['3B','Illumination and imaging apertures at separated film lines.','aperture',end]]),
   f(5,[['4A','The Offner relay connects conjugate lines through its mirrors.','optical',end],['4B','A second view exposes the separation of the two conjugate lines.','optical',side]]),
   f(6,[['5','Perspective of the second implementation with film paths and optical group.','working',iso]])),
-  US6501530B2: record('Projector optics with film-margin heating', (g,state) => {
+  US6501530B2: record('Projector optics with film-margin heating', (g,state,pose) => {
     const prior=state.startsWith('prior');
     const profile=state.includes('profile');
     const local=state.startsWith('gate');
     const fly=state.startsWith('fly');
     g.frame('base',0,0,0,5.25,5.94,.30,.56);
-    sheet(g,'film',0,0,.31,4.02,6.36);
+    sheet(g,'film',0,pose.travel ?? 0,.31,4.02,6.36);
+    if (pose.travel !== undefined) {
+      g.frame('film',0,pose.travel,.314,3.12,1.44,.007,.05);
+      if (pose.expose > .02) g.box('light',0,0,.334,2.88,1.21,.018);
+    }
     for(const x of [-1.64,1.64]) for(const y of [-1.92,1.92]) {
       g.box('support',x,y,.31,.26,1.26,.19);
     }
@@ -104,7 +116,7 @@ export const models = {
     for(const s of [-1,1]) for(const y of [-.59,.59]) {
       const far=prior?s*.81:s*1.80;
       if(state!=='gate-film') g.track('light',[[0,y*.3,top],[s*.55,y*.75,2.49],[s*.89,y*.77,.335]],.073,.061);
-      if(!prior) {
+      if(!prior && (pose.margin ?? 1) > .02) {
         g.box('light',far,y,.323,.27,1.03,.039);
         if (state==='gate-secondary') g.cylinder('glass',[far,y,1.32],[far,y,1.41],.36);
       }
@@ -138,10 +150,10 @@ export const models = {
   f(10,[['9','The traditional elliptical-reflector lamp gains separate steering optics for spill light.','beamB',side]]),
   f(11,[['10','The alternate fly’s-eye system couples spill light into pipes that end near the film margins.','flyC',iso]]),
   f(12,[['11','Targeted areas lie beside and between the image regions.','gate-film',iso],['12','Auxiliary optics direct additional light to the designated areas.','gate-secondary',end]])),
-  US7106480B2: record('Film scanner with sprung focusing arm', (g,state) => {
+  US7106480B2: record('Film scanner with sprung focusing arm', (g,state,pose) => {
     const paired=state==='paired';
     const screw=state==='screw';
-    const media=state==='tilted'?6:0;
+    const media=pose.media ?? (state==='tilted'?6:0);
     const forwardSpring=state==='spring-between';
     const overhead=state==='spring-above';
     const pivot=forwardSpring||overhead?2.04:.45;
@@ -191,12 +203,12 @@ export const models = {
   f(5,[['3-2','The contact guide follows the tilted reference surface.','tilted',end],['3-3','The paired view shows two focus windows and their local film-plane references.','paired',end]]),
   f(6,[['4','Alternate carrier and lens reference.','working',side],['5','A pair of capture positions can share the moving media holder.','paired',end]]),
   f(7,[['6-1','The tension device sits between the pressure guide and the rear fulcrum.','spring-between',end],['6-2','The spring and fulcrum are both above the optical arm in this alternative.','spring-above',end],['7','Lead screw and mounting block drive the relative scan motion.','screw',iso]])),
-  US7210259B2: record('Sliding-lid holder with guided flattening bar', (g,state) => {
+  US7210259B2: record('Sliding-lid holder with guided flattening bar', (g,state,pose) => {
     const prior=state==='prior';
     const apart=state==='exploded' || state==='top';
     const locked=state==='locked';
-    const shift=locked?.69:0;
-    const z=apart?1.6:.44;
+    const shift=pose.shift ?? (locked?.69:0);
+    const z=pose.z ?? (apart?1.6:.44);
     g.frame('base',0,0,0,6.59,7.38,.42,.72);
     sheet(g,'film',0,0,.427,5.03,6.01);
     for(const s of [-1,1]){
@@ -208,7 +220,7 @@ export const models = {
     }
     g.frame('moving',0,shift,z,6.39,6.93,.26,.58);
     if(prior) return;
-    const barZ=apart?1.07:locked?.426:.56;
+    const barZ=pose.bar ?? (apart?1.07:locked?.426:.56);
     const y=1.47+shift;
     g.box('spring',0,y,barZ,5.49,.33,.18);
     for(const x of [-2.82,2.82]){
@@ -224,7 +236,7 @@ export const models = {
   f(7,[['6','Section through the initial lid position and guide slot.','working',end],['8','Section after the lid has moved and the friction member has loaded the film.','locked',end]]),
   f(8,[['7','Initial combination. The gap leaves room before the lid is slid.','working',detail]]),
   f(9,[['9','After sliding, the guided member presses the film.','locked',detail]])),
-  US20240364825A1: record('Drop-in cap film holder on scanner glass', (g,state) => {
+  US20240364825A1: record('Drop-in cap film holder on scanner glass', (g,state,pose) => {
     const prior=state.startsWith('prior');
     const lifted=['exploded','prior-exploded','positive'].includes(state);
     const join=state==='join';
@@ -240,10 +252,10 @@ export const models = {
           sheet(g,'film',0,offset+y,lifted?1.825:.695,2.84,1.37);
         }
       }else{
-        const z=lifted?1.4:.182;
+        const z=pose.film ?? (lifted?1.4:.182);
         sheet(g,'film',0,offset,z,3.37,6.34);
         if(prior) g.frame('moving',0,offset,lifted?2.10:.43,3.53,6.46,.22,.20);
-        else g.box('glass',0,offset,lifted?2.11:.188,3.38,6.28,.16);
+        else g.box('glass',0,offset,pose.cap ?? (lifted?2.11:.188),3.38,6.28,.16);
       }
     };
     g.box('glass',0,0,0,5.35,join?14.22:7.57,.165);

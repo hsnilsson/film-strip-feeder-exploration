@@ -1,4 +1,5 @@
 import { f, record, sheet, roller, shaft, end, side, iso, plan, detail, pile, tray, film, cup, gear, belt, jet } from './shared.js';
+import { registeredLift } from './registered-lift.js';
 
 const phases = {
   home:[.74,0,.06,0], contact:[0,0,0,0], engaged:[0,0,0,0], pre:[0,.21,.03,0],
@@ -113,7 +114,8 @@ export const models = {
       ['11','The transport nip accepts the lifted film before the cups release.','handoff',side],
     ])),
 
-  US7950654B2: record('Registered batch film lift and perforation handoff',(g,state)=>{
+  US7950654B2: record('Registered batch film lift and perforation handoff',(g,state,pose)=>{
+    if (pose.backing !== undefined) return registeredLift(g, pose);
     const gravity=state.startsWith('gravity');
     const station=state.startsWith('station');
     const clamp=state.startsWith('clamp');

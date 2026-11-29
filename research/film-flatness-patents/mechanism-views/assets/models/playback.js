@@ -4,6 +4,7 @@ export function setupPlayback(viewer, model, { showFigure, showFrame, setCamera 
 
   const cycle = model.playback;
   const { stages, duration } = cycle;
+  const label = cycle.label ?? 'pickup cycle';
   const sources = stages.map(({ figure }) => model.figures.findIndex(({ label }) => label === figure));
   const toggle = panel.querySelector('.playback-toggle');
   const position = panel.querySelector('.playback-position');
@@ -29,15 +30,14 @@ export function setupPlayback(viewer, model, { showFigure, showFrame, setCamera 
   function pause() {
     if (request !== null) cancelAnimationFrame(request);
     request = null;
-    toggle.textContent = elapsed >= duration ? 'Replay pickup cycle' :
-      stage < 0 || elapsed === 0 ? 'Play pickup cycle' : 'Resume pickup cycle';
+    toggle.textContent = (elapsed >= duration ? 'Replay ' : stage < 0 || elapsed === 0 ? 'Play ' : 'Resume ') + label;
   }
 
   function play() {
     if (stage < 0 || elapsed >= duration) seek(0);
     const origin = performance.now() - elapsed * 1000;
     let lastFrame = -Infinity;
-    toggle.textContent = 'Pause pickup cycle';
+    toggle.textContent = 'Pause ' + label;
     function tick(now) {
       const time = Math.min(duration, Math.max(elapsed, (now - origin) / 1000));
       if (now - lastFrame >= 1000 / 30 || time >= duration) {

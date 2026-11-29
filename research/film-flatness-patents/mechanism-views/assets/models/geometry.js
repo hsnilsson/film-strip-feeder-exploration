@@ -138,15 +138,33 @@ export const side = [86, 16, 1];
 export const detail = [30, 39, 1.12];
 
 export function record(title, draw, ...pages) {
-  return { title, figures: pages.flat(), build(state) {
+  return { title, figures: pages.flat(), build(state, pose = {}) {
     const scene = makeScene();
-    draw(scene, state);
+    draw(scene, state, pose);
     return scene.faces;
   } };
 }
 
 export function sheet(scene, part, x, y, z, width, length) {
   scene.ribbon(part, [[x,y-length/2,z], [x,y+length/2,z]], width);
+}
+
+export function sectionOfPath(route, end, length) {
+  const start = end - length;
+  const points = [];
+  let distance = 0;
+  for (let i = 1; i < route.length && distance < end; i++) {
+    const a = route[i - 1], b = route[i];
+    const segment = Math.hypot(...b.map((value, j) => value - a[j]));
+    if (!segment) continue;
+    if (distance + segment > start) {
+      const point = (at) => a.map((value, j) => value + (b[j] - value) * ((at - distance) / segment));
+      if (!points.length) points.push(point(Math.max(start, distance)));
+      points.push(point(Math.min(end, distance + segment)));
+    }
+    distance += segment;
+  }
+  return points;
 }
 
 export function roller(scene, part, y, z, radius, width, x = 0) {

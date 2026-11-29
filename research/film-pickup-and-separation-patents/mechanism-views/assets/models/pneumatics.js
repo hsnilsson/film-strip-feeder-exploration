@@ -1,5 +1,6 @@
 import { f, record, sheet, roller, shaft, end, side, iso, plan, detail, pile, tray, film, cup, belt, jet, gear } from './shared.js';
 import { asymmetricCup } from './cup-lip.js';
+import { sheetOnPath } from './sheet-path.js';
 
 function airKnife(g,y,z,{ auxiliary=false, fluffer=true, away=-1, alternative=false }={}) {
   g.box('support',0,y,z-.30,5.01,.52,.50);
@@ -28,7 +29,7 @@ function vacuumDeck(g,y,z,{ split=false, length=1.2 }={}) {
 }
 
 export const models = {
-  US4451028A: record('Dual-plenum feeder and converging rear air knife',(g,state)=>{
+  US4451028A: record('Dual-plenum feeder and converging rear air knife',(g,state,pose)=>{
     const knifeOnly=['knife','footprint','airflow','alternative'].includes(state);
     if(knifeOnly){
       airKnife(g,0,.43,{away:1, alternative:state==='alternative'});
@@ -49,7 +50,13 @@ export const models = {
     vacuumDeck(g,1.07,headZ,{split:true,length:1.58});
     if(state==='valve') shaft(g,1.12,1.07,2.05,.26,.43,'moving');
     const rise=stock+.32;
-    if(!moving) film(g,[[-2.59,1.12],[-1.89,1.145],[-.9,stock],[.38,rise],[1.60,headZ-.295],[2.14,headZ-.295]],4.47,'paper');
+    if (pose.lead !== undefined) {
+      const route = [[-2.59,stock+pose.rear*.24],[-1.95,stock+pose.rear*.24],[-.84,stock],
+        [.38,stock+pose.front*.40],[1.60,stock+pose.front*.439],[2.14,headZ-.295],[3.31,1.30],[4.55,1.30]];
+      sheetOnPath(g,route,pose.lead,4.70,4.47);
+      if (pose.next > .02) film(g,[[-2.59,stock+pose.next*.237],[-1.95,stock+pose.next*.237],
+        [-.84,stock], [.35,stock],[2.11,stock]],4.45,'paper');
+    } else if(!moving) film(g,[[-2.59,1.12],[-1.89,1.145],[-.9,stock],[.38,rise],[1.60,headZ-.295],[2.14,headZ-.295]],4.47,'paper');
     else {
       film(g,[[-1.40,rise],[.10,1.238],[1.31,headZ-.294],[2.76,1.30],[3.73,1.30]],4.46,'paper');
       film(g,[[-2.59,1.12],[-1.89,1.145],[-.9,stock],[.30,stock]],4.45,'paper');
@@ -71,7 +78,7 @@ export const models = {
   f(8,[['9','Pressure-region comparison with the straight air knife. The model shows the converging outlet geometry.','knife',iso],
     ['10','Illustrative pressure footprint at the upper sheet edges.','footprint',plan]])),
 
-  US4627605A: record('Front air knife with auxiliary downcurl jets',(g,state)=>{
+  US4627605A: record('Front air knife with auxiliary downcurl jets',(g,state,pose)=>{
     const auxiliary=['detail','flow','outline','downcurl'].includes(state);
     if(['flow','outline'].includes(state)){
       airKnife(g,0,.40,{auxiliary:true});
@@ -84,8 +91,14 @@ export const models = {
     vacuumDeck(g,.53,z,{length:2.18});
     airKnife(g,1.95,top+.06,{auxiliary:true});
     const bend=state==='downcurl'?.24:.025;
-    film(g,[[-3.59,top],[-.93,top],[-.21,z-radius-.03],[.91,z-radius-.035],
-      [1.40,top+.20],[1.69,top+.08-bend]],4.52,'paper');
+    if (pose.lead === undefined) {
+      film(g,[[-3.59,top],[-.93,top],[-.21,z-radius-.03],[.91,z-radius-.035],
+        [1.40,top+.20],[1.69,top+.08-bend]],4.52,'paper');
+    } else {
+      const clear = pose.lift;
+      sheetOnPath(g,[[-3.67,top],[-.93,top],[-.21,top+clear*.30],[.91,top+clear*.30],
+        [1.45,top-.12+clear*.42],[1.8,1.36],[3.32,1.285],[4.65,1.285]],pose.lead,5.03,4.52);
+    }
     for(const x of [-2.14,2.14]) {
       g.sweep('moving',[x,1.72,.71],[x,1.77,1.08],.17,.26);
       if(auxiliary) jet(g,[x*.90,1.652,top-.14],[x*.73,1.08,top+.07],.095);
@@ -102,7 +115,7 @@ export const models = {
   f(5,[['4','Front view of the converging slot, fluffer openings and auxiliary outlets.','outline',end],
     ['5','Plan section through the laterally aimed nozzles.','outline',plan]])),
 
-  US4979729A: record('Film sucker with an air-admission channel',(g,state)=>{
+  US4979729A: record('Film sucker with an air-admission channel',(g,state,pose)=>{
     const machine=state==='machine';
     const detail=!['machine','pair'].includes(state);
     const suction=['suction','section7','section8'].includes(state);
@@ -122,9 +135,10 @@ export const models = {
       head(0,0);
       if(state==='contact'||suction) {
         const across=[-1.28,-.82,-.39,-.18,0,.18,.39,.82,1.28];
-        g.ribbon('film',across.map(x=>[x,0,z-(suction?0:.025)+(suction?.17*Math.max(0,1-Math.abs(x)/.38):0)]),2.04,[0,1,0]);
+        g.ribbon('film',across.map(x=>[x,0,z-(pose.gap ?? (suction?0:.025))+(pose.arch ?? (suction?.17:0))*Math.max(0,1-Math.abs(x)/.38)]),2.04,[0,1,0]);
       }
-      if(suction) jet(g,[0,1.35,z+.075],[0,.43,z+.105],.10);
+      const air = pose.air ?? (suction ? 1 : 0);
+      if(air > .01) jet(g,[0,1.35,z+.075],[0,1.35-.92*air,z+.105],.10);
       return;
     }
     tray(g,{length:5.28});
@@ -230,8 +244,8 @@ export const models = {
   f(18,[['11','The developed position-code pattern indexes the pickup shaft. The scene shows its drum.','code',iso],
     ['12','Side linkage supports and guides the stem of one cup.','linkage',detail]])),
 
-  EP1197450B1: record('Timed air pulse and perforated suction belts',(g,state)=>{
-    const pulse=state==='pulse'||state==='ports';
+  EP1197450B1: record('Timed air pulse and perforated suction belts',(g,state,pose)=>{
+    const pulse=pose.air ?? Number(state==='pulse'||state==='ports');
     const moving=state==='transport';
     tray(g,{y:-1.01,width:5.51,length:5.69,wall:.73});
     const z=pile(g,{y:-.91,length:5.35,height:.67});
@@ -239,11 +253,15 @@ export const models = {
     g.box('support',0,1.82,.58,4.97,.52,.73);
     for(const s of [-1,1]){
       g.track('air',[[s*2.27,2.51,.54],[s*2.27,2.02,.82],[s*1.49,1.70,1.13]],.16);
-      if(pulse) for(const dx of [-.3,0,.3]) jet(g,[s*1.48+dx,1.61,1.12],[s*1.41+dx,.78,z+.35]);
+      if(pulse > .02) for(const dx of [-.3,0,.3]) {
+        jet(g,[s*1.48+dx,1.61,1.12],[s*(1.48-.07*pulse)+dx,1.61-.83*pulse,1.12+(z+.35-1.12)*pulse]);
+      }
     }
-    const source=[[-3.58,z],[-1.28,z],[.08,pulse||moving?1.33:z],[1.34,pulse||moving?1.338:z]];
-    if(moving) source.push([2.12,1.34],[3.49,1.34]);
-    film(g,source,4.46,'paper');
+    const raised = pose.sheet ?? (pulse||moving?1.338:z);
+    const source=[[-3.58,z],[-1.28,z],[.08,raised],[1.34,raised]];
+    if(moving || pose.lead !== undefined) source.push([2.12,1.34],[4.65,1.34]);
+    if (pose.lead === undefined) film(g,source,4.46,'paper');
+    else sheetOnPath(g,source,pose.lead,4.85,4.46);
     for(const h of [1.11,1.57]) roller(g,'drive',2.97,h,.22,4.78);
     if(state==='machine') g.frame('base',0,0,-.22,5.91,8.91,.39,.63);
   },f(7,[['1','Side arrangement of the stack tray and downstream feed.','machine',side]]),

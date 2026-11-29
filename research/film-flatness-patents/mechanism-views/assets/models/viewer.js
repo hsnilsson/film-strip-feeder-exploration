@@ -14,7 +14,9 @@ async function start(viewer) {
   if (!renderer) return;
 
   const source = viewer.dataset.modelModule;
-  const { getModel } = await import(source ? new URL(source, document.baseURI) : './index.js');
+  const module = source ? new URL(source, document.baseURI) : new URL('./index.js', import.meta.url);
+  if (!source) module.search = new URL(import.meta.url).search;
+  const { getModel } = await import(module);
   const model = getModel(viewer.dataset.patent);
   let active;
   let drag;
