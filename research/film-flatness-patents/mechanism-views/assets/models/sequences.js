@@ -15,7 +15,7 @@ export function attachPlayback(model, specification) {
     time, figure, title, caption: caption ?? source(figure).caption,
   });
 
-  const { state, camera, focus, frames } = specification;
+  const { state, camera, focus, frames, views } = specification;
   const stages = frames.filter(([, figure]) => figure)
     .map(([time, figure, title, , caption]) => stage(time, figure, title, caption));
   let previous = {};
@@ -25,15 +25,15 @@ export function attachPlayback(model, specification) {
   });
 
   return {
-    label: 'mechanism', camera, focus, stages, duration: poses.at(-1)[0] + 1.2,
-    frame(time) {
+    label: 'mechanism', camera, focus, views, stages, duration: poses.at(-1)[0] + 1.2,
+    frame(time, viewIndex = 0) {
       const index = poses.findLastIndex(([start]) => time >= start);
       const [start, from] = poses[index];
       const [end, to] = poses[index + 1] ?? [start + 1, from];
       const p = Math.min(1, (time - start) / (end - start));
       const eased = p * p * (3 - 2 * p);
       const pose = Object.fromEntries(Object.entries(from).map(([part, value]) => [part, mix(value, to[part], eased)]));
-      return model.build(state, pose);
+      return model.build(views?.[viewIndex]?.state ?? state, pose);
     },
   };
 }

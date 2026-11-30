@@ -2878,11 +2878,11 @@
         "lateral",
         "combined"
       ],
-      "summary": "Pivoting long clamps pull outward while separate end clamps press the frame down.",
-      "sequence": "Retract the carrier to feed. Lower it toward the base so the sprung clamping members engage. Long clamps pivot and move apart as their bias is taken up. Transverse clamping blocks take up their stroke against the end margins. Raise the carrier to advance.",
+      "summary": "Pivoting rods pull the long edges apart while separate end bars press the frame up against a fixed platen.",
+      "sequence": "Feed with the carrier retracted below the platen. Twin eccentrics raise the carrier and all four contacts meet the film together in the preferred embodiment. Continuing the stroke pivots the long arms outward as the end-bar springs compress. Scan with the film held, then reverse the motor to lower the carrier and advance the film.",
       "contact": "Two elongated clamps grip the long sides around the image. Two other members apply normal load at the frame's transverse borders.",
       "transverse": "Pivoting long-side clamps apply an explicit outward tension while pressing onto the base.",
-      "longitudinal": "The end clamps apply normal compression to address the lengthwise shape. The preferred motion is not active end-to-end stretching.",
+      "longitudinal": "The end bars are guided vertically and apply normal pressure to the transverse edges of the image frame.",
       "tradeoffs": "Four controlled contacts can flatten across two axes while retaining a glassless window. Clearance and overlap at cut ends determine whether all contacts can engage.",
       "relevance": "A direct comparison for the belt hypothesis. Try independent timing and two-axis height measurements, including negatives cut very close to the image.",
       "classifications": [
@@ -2935,7 +2935,7 @@
         {
           "page": 16,
           "label": "Fig. 8",
-          "description": "Exploded view of the actuator and the aperture assembly",
+          "description": "Assembled gate with the strip inlet, removable platen and motor drive",
           "file": "EP0660170A1-p16.png"
         },
         {

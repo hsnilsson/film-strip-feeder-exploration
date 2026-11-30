@@ -30,7 +30,7 @@ A projection printer had to feed film as well as hold it. In an oscillating gate
 
 ## One scan line or the whole frame?
 
-Kodak's 1992 scanner could wrap the film around a support and read it a line at a time. Belts held the film at the edges, and movable guides helped as the free ends passed the scan line. A Kodak application published in 1995 illustrates a different approach. The long clamps pivot outward to tension the film across its width, while separate clamps press down at the ends. With the entire frame held at once, the aperture can stay open for transmitted light. [Kodak line scanner](patents/US5088813A.md) · [Kodak four-edge gate](patents/EP0660170A1.md)
+Kodak's 1992 scanner could wrap the film around a support and read it a line at a time. Belts held the film at the edges, and movable guides helped as the free ends passed the scan line. A Kodak application published in 1995 illustrates a different approach. A carrier rises below the strip to hold it against a fixed platen. The long clamps pivot outward to take up the curl across the film, while separate bars press the ends against the platen. The gate then moves the held frame past the scanning optics. [Kodak line scanner](patents/US5088813A.md) · [Kodak four-edge gate](patents/EP0660170A1.md)
 
 <div class="history-figures">
 <figure class="history-figure">
@@ -39,7 +39,7 @@ Kodak's 1992 scanner could wrap the film around a support and read it a line at 
 </figure>
 <figure class="history-figure">
   <img src="figures/EP0660170A1-p15.png" width="863" height="1520" alt="Force diagrams comparing earlier clamp geometry with Kodak's proposed film clamp in the bottom drawing">
-  <figcaption>Fig. 7, at the bottom, shows Kodak's 1995 proposal. The long sides pull outward and the end clamps press down. <a href="sources/EP0660170A1.pdf#page=15">EP0660170A1, fig. 7</a></figcaption>
+  <figcaption>In fig. 7, at the bottom, the long edges receive both outward tension and pressure against the platen. The end clamps apply only pressure against the platen. <a href="sources/EP0660170A1.pdf#page=15">EP0660170A1, fig. 7</a></figcaption>
 </figure>
 </div>
 

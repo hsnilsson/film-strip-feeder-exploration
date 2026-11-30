@@ -1,5 +1,6 @@
 import { figures as f, record, sheet, roller, shaft, sectionOfPath, iso, plan, end, side, detail } from './geometry.js';
 import { holderFaces } from './hoffmaster.js';
+import { scanGate } from './kodak-scan-gate.js';
 
 const wideFilm = (g,state) => {
   g.frame('base',0,0,0,6.83,6.11,.36,.81);
@@ -256,31 +257,5 @@ export const models = {
   f(4,[['3','Assembled gate and strip path.','empty',iso],['4','Reliefs at the aperture end let a curled edge pass.','relief',end]]),
   f(5,[['5','The empty gate with both members retracted.','empty',side],['6','Retracted gate with the film curled toward the clamp.','curlUp',side],['7','Retracted gate with the film curled toward the base.','curlDown',side]]),
   f(6,[['8','The longitudinal members make the first contact.','partial',side],['9','The second member finishes flattening the ends while the first keeps contact.','working',side]])),
-  EP0660170A1: record('Side-first Kodak scanning gate', (g,state,pose) => {
-    if (['press','tension','four'].includes(state)) return wideFilm(g,state);
-    const apart=state==='open';
-    const first=state==='first';
-    g.frame('base',0,0,0,6.31,6.5,.44,.75);
-    sheet(g,'film',0,0,.45,4.63,6.80);
-    const hold=apart?1.05:.451;
-    for (const s of [-1,1]) {
-      const x=s*2.47;
-      g.cylinder('steel',[x,-2.71,.73],[x,2.71,.73],.13);
-      g.around('y',[x,0,.73],s*(pose.angle ?? (apart?44:0)),()=>{
-        g.box('moving',x-s*.39,0,hold-(apart?.599:0),.56,5.13,.23);
-        g.box('spring',x-s*.49,0,.45,.27,4.87,.10);
-      });
-      const y=s*2.0;
-      const height=pose.end ?? ((apart||first)?.89:.451);
-      g.box('support',0,y,height,3.68,.30,.20);
-      g.spring('spring',[0,y,height+.20],[0,y,1.52],.15);
-    }
-    g.cylinder('drive',[2.41,-2.61,.74],[3.41,-2.61,.74],.54,.12);
-    g.track('moving',[[2.33,-2.54,.74],[2.70,-2.12,1.18],[2.70,-1.31,1.18]],.17);
-  },f(14,[['1','Prior-art clamping loads in perspective.','press'],['2','Downward clamping force across a section.','press',end],['3','Earlier lateral tension arrangement.','tension'],['4','Downward and outward components in cross section.','tension',end]]),
-  f(15,[['5','Four-edge load example in perspective.','four'],['6','Four-edge load components in cross section.','four',end],['7','The invention separates the end pressure from the side tension.','first',iso]]),
-  f(16,[['8','The side and end clamping system at the scan gate.','working']]),
-  f(17,[['9','Alternative perspective showing the gated film path with the members apart.','open']]),
-  f(18,[['10','Section through the long pivoting clamps and their actuator.','first',end]]),
-  f(19,[['11','Released position with the film free to advance.','open',end],['12','The side bars bear outward as the end members press down.','working',end]])),
+  EP0660170A1: scanGate,
 };

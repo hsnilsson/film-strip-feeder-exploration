@@ -8,13 +8,15 @@ export function setupPlayback(viewer, model, { showFigure, showFrame, setCamera 
   const sources = stages.map(({ figure }) => model.figures.findIndex(({ label }) => label === figure));
   const toggle = panel.querySelector('.playback-toggle');
   const position = panel.querySelector('.playback-position');
+  const view = panel.querySelector('.playback-view select');
   const buttons = [...panel.querySelectorAll('[data-playback-stage]')];
   let stage = -1;
   let elapsed = 0;
   let request = null;
+  const perspective = () => cycle.views?.[view?.selectedIndex ?? 0] ?? cycle;
 
   function seek(time) {
-    if (stage < 0) setCamera(cycle.camera);
+    if (stage < 0) setCamera(perspective().camera);
     elapsed = time;
     position.valueAsNumber = time;
     const index = stages.findLastIndex(({ time: start }) => time >= start);
@@ -24,7 +26,7 @@ export function setupPlayback(viewer, model, { showFigure, showFrame, setCamera 
       position.setAttribute('aria-valuetext', stages[stage].title);
       showFigure(sources[stage], stages[stage].caption);
     }
-    showFrame(cycle.frame(time), cycle.focus);
+    showFrame(cycle.frame(time, view?.selectedIndex), perspective().focus);
   }
 
   function pause() {
@@ -58,6 +60,10 @@ export function setupPlayback(viewer, model, { showFigure, showFrame, setCamera 
     seek(position.valueAsNumber);
     pause();
   });
+  view?.addEventListener('change', () => {
+    if (stage >= 0) setCamera(perspective().camera);
+    seek(elapsed);
+  });
   buttons.forEach((button, i) => button.addEventListener('click', () => {
     seek(stages[i].time);
     pause();
@@ -66,7 +72,7 @@ export function setupPlayback(viewer, model, { showFigure, showFrame, setCamera 
   panel.hidden = false;
 
   return {
-    get camera() { return stage < 0 ? undefined : cycle.camera; },
+    get camera() { return stage < 0 ? undefined : perspective().camera; },
     clear() {
       stage = -1;
       elapsed = 0;

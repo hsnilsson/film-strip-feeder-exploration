@@ -1,4 +1,5 @@
 import { mechanism as m } from './sequences.js';
+import { scanGateMotion } from './kodak-scan-gate.js';
 
 export const motions = {
   US450794A: m('working', [70,26,1.09], [
@@ -234,11 +235,7 @@ export const motions = {
     [2.15,'8','Long margins contact first',{ side:.43,curl:-.32,free:.68 },'The side members establish contact along the film before the end member descends. The unrestrained end can still curl.'],
     [4,'9','Flatten the ends',{ end:.425,curl:0 },'The end members seat while the side members keep their grip.'],
   ], [0,0,.85,4.0]),
-  EP0660170A1: m('working', [24,29,1.16], [
-    [0,'11','Film free to advance',{ angle:44,end:.89 }],
-    [2.2,'10','Engage the side bars',{ angle:0 },'The long bars reach the film first and load its side margins.'],
-    [4.4,'12','Press the ends',{ end:.451 },'The separate end members descend with the margins already held.'],
-  ], [0,0,.94,4.1]),
+  EP0660170A1: scanGateMotion,
   US5822045A: m('working', [49,29,1.13], [
     [0,'3','Clear the curled ends',{ z:.91,curl:.48 }],
     [2.9,'1','Press the long margins',{ z:.45,curl:0 },'The strips contact the outside margins while the central opening remains clear.'],

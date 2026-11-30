@@ -62,17 +62,20 @@ export async function createPatentModels({ root, archive, directory, patents, hr
     }
     const states = new Set(model.figures.map(({ state }) => state));
     for (const state of states) validateMesh(model.build(state), patent.id + ' (' + state + ')');
-    const { stages, duration, frame } = model.playback;
+    const { stages, duration, frame, views } = model.playback;
     if (stages.length < 2 || stages[0]?.time !== 0 || !Number.isFinite(duration) || duration <= stages.at(-1).time ||
         stages.some(({ time, figure }, i) => !Number.isFinite(time) ||
           !model.figures.some(({ label }) => label === figure) || (i > 0 && time <= stages[i - 1].time))) {
       throw new Error('Invalid playback stages for ' + patent.id);
     }
-    for (const [i, { time }] of stages.entries()) {
-      validateMesh(frame(time), patent.id + ' at ' + time + 's');
-      validateMesh(frame((time + (stages[i + 1]?.time ?? duration)) / 2), patent.id + ' in stage ' + (i + 1));
+    for (const [index, view] of (views ?? [undefined]).entries()) {
+      const context = view ? patent.id + ' (' + view.label + ')' : patent.id;
+      for (const [i, { time }] of stages.entries()) {
+        validateMesh(frame(time, index), context + ' at ' + time + 's');
+        validateMesh(frame((time + (stages[i + 1]?.time ?? duration)) / 2, index), context + ' in stage ' + (i + 1));
+      }
+      validateMesh(frame(duration, index), context + ' at the end of playback');
     }
-    validateMesh(frame(duration), patent.id + ' at the end of playback');
     for (const page of pages) await stat(resolve(root, suffix(patent, page)));
     records.set(patent.id, model);
     count += model.figures.length;
@@ -96,11 +99,14 @@ export async function createPatentModels({ root, archive, directory, patents, hr
         <button type="button" data-model-view="${i}">Show in 3D</button>
         <p>${escape(caption)}</p></li>`).join('');
     const modelModule = ` data-model-module="${href(from, modelModulePath)}${modelVersion}"`;
-    const { label = 'pickup cycle' } = model.playback;
+    const { label = 'pickup cycle', views: playbackViews } = model.playback;
+    const playbackView = playbackViews?.length > 1
+      ? `<label class="playback-view">Playback view <select>${playbackViews.map(({ label }) => `<option>${escape(label)}</option>`).join('')}</select></label>` : '';
     const playback = `<div class="model-playback" hidden role="group" aria-label="${label}">
       <div class="playback-controls">
         <button type="button" class="playback-toggle">Play ${label}</button>
         <label>${model.playback.label ? 'Playback position' : 'Cycle position'} <input type="range" class="playback-position" min="0" max="${model.playback.duration}" step="0.01" value="0"></label>
+        ${playbackView}
       </div>
       <div class="playback-stages" role="group" aria-label="Playback steps">${model.playback.stages.map(({ title }, i) =>
         `<button type="button" data-playback-stage="${i}" aria-pressed="false">${escape(title)}</button>`).join('')}</div>
