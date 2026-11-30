@@ -22,15 +22,15 @@ Many people have been custructing parts of this flow, but there are always short
 - easy to clean and repair
 
 
-## Current solutions and limitations
+## Current solutions and limitations sorted by productivity (my flaky guesses and very highly weighted on film flatness)
 
 | Existing solution                                                            | Relevant capability                                                                                                | Limitations                                                                                                                                            |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Pacific Image PowerFilm Plus](https://www.scanace.com/product/film-scanners/powerfilm-plus)                     | <ul><li>The only film batch feeder I've found</li><li>Up to 10 strips</li><li>Down to 2 frames per strip</li><li>ICE</li></ul> | <ul><li>24 MP scanner</li><li>Slow (CCD scanner)</li></ul>                                                                                               |
-| [SlideSnap Strip](https://slidesnap.com/product/slidesnap-strip/)            | <ul><li>Transports single frames</li><li>Handles many different film sizes</li></ul>                               | <ul><li>Does not provide unattended feeding from a stack of loose strips</li><li>Cannot guarantee flatness of edge frames</li></ul> |
-| [toneCarrier 35 mm](https://tonephotographic.com/products/tonecarrier-35-mm) | <ul><li>Synchronized edge rollers</li></ul>                                                                        | <ul><li>Minimum four frames per strip</li></ul>                                                                                                        |
 | [Filmomat Autocarrier](https://shop.filmomat.eu/products/135-autocarrier)     | <ul><li>Keeps film very flat</li><li>IR light</li></ul>                                            | <ul><li>Independent batch separator is missing for this concept</li><li>Cannot handle fewer than three frames</li></ul>                                |
+| [SlideSnap Strip](https://slidesnap.com/product/slidesnap-strip/)            | <ul><li>Transports single frames</li><li>Handles many different film sizes</li></ul>                               | <ul><li>Does not provide unattended feeding from a stack of loose strips</li><li>Cannot guarantee flatness of edge frames</li></ul> |
 | [Lento Dock 35](https://lento.fun/shop/dock-35/)                             | <ul><li>Automated film transport</li><li>RGB scanning</li></ul>                                                 | <ul><li>Flatness not confirmed</li><li>Strip length of minimum 123 mm</li></ul>                          |
+| [toneCarrier 35 mm](https://tonephotographic.com/products/tonecarrier-35-mm) | <ul><li>Synchronized edge rollers</li></ul>                                                                        | <ul><li>Minimum four frames per strip</li></ul>                                                                                                        |
+| [Pacific Image PowerFilm Plus](https://www.scanace.com/product/film-scanners/powerfilm-plus)                     | <ul><li>The only film batch feeder I've found</li><li>Up to 10 strips</li><li>Down to 2 frames per strip</li><li>ICE</li></ul> | <ul><li>24 MP is just too low</li><li>Slow (CCD scanner)</li></ul>                                                                                               |
 
 ## Independent and DIY scanning projects
 
