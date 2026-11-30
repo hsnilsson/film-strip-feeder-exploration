@@ -2,6 +2,8 @@
 
 Undersökt 25 november 2026. Underlaget omfattar samtliga 47 poster i [patentkatalogen](film-flatness-patents/catalog.json), från rullfilmshållare till filmskannrar. Varje patentnummer länkar till arkivbladet med original-PDF, figurer och indexerade patentciteringar.
 
+[Historiska maskinbilder](historical-machine-photos.md) visar bland annat filmvägen i en Technicolor-kamera och närbilder av remmen och fjäderarmarna i Kodaks Auto Gate 2000.
+
 **Tydligaste produktspåret är Kodaks Auto Gate 2000.** Ett fotograferat exemplar i originalkartong märkt **FSU936AA** har den asymmetriska remgeometrin i US5028956A. De synliga detaljerna räcker långt för att identifiera remkonstruktionen. Griparens rörelse under last och den berörda skannerrevisionen återstår att belägga. För EP0660170A1 / US5400117A leder källkedjan till Kodaks föreslagna dubbelport. Den sålda PIW 2400 hade enligt Kodak två portar som operatören växlade mellan genom att byta port fysiskt. [Auto Gate 2000 med originalkartong][kodak-gate] · [US5028956A, fig. 5–7B][kodak-belt-patent] · [US5461492A, bakgrund och utförande][kodak-dual]
 
 ## Så läses bevisnivåerna

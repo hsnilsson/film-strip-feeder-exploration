@@ -61,7 +61,8 @@ for (const definition of archiveDefinitions) {
   for (const entry of catalog.patents) archivePages.set(patentPage(archive, entry), archive);
 }
 const productTrace = 'research/film-flatness-product-trace.md';
-const pages = [...projectNav.map(([, file]) => file), ...archivePages.keys(), productTrace];
+const machinePhotos = 'research/historical-machine-photos.md';
+const pages = [...projectNav.map(([, file]) => file), ...archivePages.keys(), productTrace, machinePhotos];
 const outputs = new Map();
 for (const file of pages) {
   if (await exists(resolve(root, file))) {
