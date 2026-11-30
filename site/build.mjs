@@ -37,8 +37,8 @@ const projectNav = [
   ['Independent projects', 'INDEPENDENT_PROJECTS.md'],
 ];
 const archiveDefinitions = [
-  { directory: flatnessDirectory, title: 'Film-flatness archive', gallery: 'Patent gallery' },
   { directory: pickupDirectory, title: 'Pickup & separation archive', gallery: 'Pickup patent gallery' },
+  { directory: flatnessDirectory, title: 'Film-flatness archive', gallery: 'Patent gallery' },
 ];
 const patentPage = (archive, entry) => archive.directory + '/patents/' + entry.id + '.md';
 const archives = [];
@@ -307,7 +307,7 @@ for (const [file, output] of outputs) {
   const asset = (name) => href(file, 'site-assets/' + name) +
     (assetVersions.has(name) ? '?v=' + assetVersions.get(name) : '');
   const research = archives.map(({ title, nav }) => '<h2>' + escape(title) + '</h2>' + menu(file, nav)).join('');
-  const defaultArchive = archives[0]?.nav[0][1];
+  const defaultArchive = (flatnessArchive ?? pickupArchive)?.nav[0][1];
   const visualResources = viewsForArchive?.resources(file, patent) ?? '';
   const modelIndex = file === mechanismPage || file === pickupModelsPage ? viewsForArchive?.index(file) : '';
   const html = `<!doctype html>

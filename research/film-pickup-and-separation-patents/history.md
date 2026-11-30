@@ -1,23 +1,53 @@
+<article class="history-article">
+
 # From film packs to batch negative feeders
 
-## Separate one by giving it a different edge
+In Joseph Thacher Clarke's 1896 patent, the shape of the film decided which sheet came out. Two patterns of notches alternated through the pack. After exposure the operator slid a set of stops into line with the notches on the front sheet and inverted the holder. That sheet fell out. The next sheet had solid edges where the stops now sat, so it stayed in place. [Clarke's film pack](patents/US571470A.md)
 
-Clarke's film pack changed the consumable itself. Two notch patterns alternate through the stack. Stops line up with the exposed sheet's notches to release it while retaining the next sheet. Another photographic pack used paired leaders and connector strips to withdraw a photosensitive sheet with its matching print receiver and to stage the next leader. Both designs relied on deliberately prepared media. [Clarke's notched films](patents/US571470A.md) · [Agfa's coupled film pack](patents/US3650751A.md)
+<figure class="history-figure">
+  <img src="figures/US571470A-p01.png" width="1022" height="1384" alt="Clarke's A and B film sheets with offset notches, shown stacked alternately in the bottom drawing">
+  <figcaption>The slots on sheet A line up with solid tabs on sheet B. Fig. 3 shows the two patterns alternating in the pack. <a href="sources/US571470A.pdf#page=1">US571470A, figs. 1–3</a></figcaption>
+</figure>
 
-## Isolate a corner before moving the whole sheet
+Agfa took another route with a film pack patented in 1972. Pulling a leader drew out both the exposed sheet and its matching receiver for development. A connector brought the next leader into reach. Both packs could rely on precisely cut parts assembled in order at the factory. Feeding a stack of developed negatives means taking the strips as they come, curl and all. [Agfa's paired film pack](patents/US3650751A.md)
 
-Vacuum pickup can lift a flexible sheet at a localized place. A shaped suction head, moving cup, corner stop or air flow can open an interface between the selected sheet and the next one. X-ray film loaders combine the lift with provisions for dark handling and a controlled release into rollers. Those machines show how to sequence the pickup, release and nip. Their large, comparatively uniform sheets give the separator more edge length and a different bending response than a clipped 35 mm negative. [Film-sheet suction device](patents/US4979729A.md) · [Bending and air in a cassette](patents/EP0512084B1.md)
+## Let air in at the edge
 
-Kodak's DryView 8100 service manual documents spring-loaded suction cups, a heel pad and separator tabs that hold back film at maximum bend. Its diagnosis of sheets slipping past the tabs supplies product-level evidence for that separation principle. The manual predates the later patents' silicone-loop and controlled-vibration variants, whose commercial use remains unresolved. [Kodak DryView 8100 service manual, section 7-6-5](https://www.scribd.com/document/522250501/sm8100d) · [Silicone-loop supply system](patents/WO2004079448A1.md) · [Controlled-vibration patent](patents/WO2007019045A1.md)
+Put a suction cup against the top of two smooth sheets and the second may come up with the first. In Agfa's X-ray film patent, a feature inside the cup bends a small part of the top sheet just enough to open an air channel to its edge. Kodak's 1995 cassette remover instead tilts the suction plate after contact. That lifts the front edge clear of the cassette before the carriage takes it up to the rollers. [Agfa's shaped suction cup](patents/US4979729A.md) · [Kodak's tilting plate](patents/EP0512084B1.md)
 
-Document feeders add a second kind of evidence. Retard pads or rollers control relative motion when two sheets reach the throat together. Air-knife and vacuum-belt systems use pressure and shape to keep the next sheet behind. Ultrasonic sensing can detect an overlap that survives the mechanical stage. Contact pressure, friction and bending over a short span are specific to the media. [Active retard roller](patents/US6932338B1.md) · [Vacuum corrugation feeder](patents/US4627605A.md) · [Ultrasonic double-feed detection](patents/US7654522B2.md)
+<figure class="history-figure">
+  <img src="figures/EP0512084B1-p12.png" width="1034" height="864" alt="Side view of Kodak's tilted suction plate peeling a sheet up from the cassette at lower right">
+  <figcaption>The cassette is at lower right. The suction plate has tilted and pulled the front of the sheet up before the trip to the rollers. <a href="sources/EP0512084B1.pdf#page=12">EP0512084B1, fig. 3</a></figcaption>
+</figure>
 
-## Lab reorders and digitally scanned negatives
+One way to see what mattered in a real machine is to read the service manual. Kodak's 2001 DryView 8100 manual tells technicians to watch the separator tabs while the cups hold the film at maximum bend. If the film slips off the tabs during the pause, the machine can feed two sheets. Document feeders had their own ways to deal with a second sheet, including a roller that holds it back at the throat and ultrasonic detection of an overlap. Whether a method carries over to cut film depends on where it can grip or bend a much smaller piece. [DryView service manual, § 7-6-5](https://www.scribd.com/document/522250501/sm8100d) · [Retard roller](patents/US6932338B1.md) · [Ultrasonic detector](patents/US7654522B2.md)
 
-Gretag's reorder system places a hopper ahead of its existing strip track. A spring-biased plate squares the stack, a vacuum cup pivots one strip toward the exit and a movable pinch roller closes the nip. An infrared sensor reports whether material is available at the hopper. Tenbrock's later loader addresses irregularly cut and curled processed negatives explicitly. It proposes lifting the top strip with a vacuum head, loosening its neighbor with air and passing the lifted strip to registered drive. The patents describe designs for cut film, with the underlying tests and commercially deployed versions still open. [Gretag reorder feeder](patents/US6556276B2.md) · [Tenbrock's batch loader](patents/US7950654B2.md)
+## The lab already had a strip track
 
-Mounted-slide feeders solve a related lab problem with a different set of contact surfaces. Their rigid frames give a pusher or separator a length and depth to bear on. A design that works on the frame may need an entirely different retention or handoff geometry for loose film. [Kodak automatic slide hopper](patents/US5555042A.md) · [Multi-thickness slide stack](patents/EP1267203B1.md)
+Gretag's 2003 patent starts with a photo lab taking reprint orders. The lab needed to scan several negatives without loading each one into the strip track by hand. Gretag put a hopper ahead of that existing track. A spring-loaded plate kept the stack aligned, a pivoting suction cup carried one strip out, and a movable roller closed against the drive roller to take it from the cup. An infrared sensor at the hopper signalled that there was film waiting to be fed. [Gretag's reorder feeder](patents/US6556276B2.md)
+
+Michael Tenbrock's 2011 patent starts with processed negatives of different lengths and varying curl. In one version, posts run through the perforations to keep the stack aligned as a vacuum head lifts the top strip. A puff of air at the cut ends can loosen a strip that comes up with it. The perforations then give the sprockets a way to take over. These patents describe two ways to get cut film from the stack to the drive. The archive has yet to match either mechanism to a sold machine. [Tenbrock's batch loader](patents/US7950654B2.md)
+
+<div class="history-figures">
+<figure class="history-figure">
+  <img src="figures/US6556276B2-p04.png" width="875" height="1086" alt="Gretag's tilted hopper above a pivoting suction arm and two rollers at the strip track entrance">
+  <figcaption>In Gretag's fig. 4A, cup 125 brings the strip down from the hopper and roller 128 swings up to grip it. <a href="sources/US6556276B2.pdf#page=4">US6556276B2, fig. 4A</a></figcaption>
+</figure>
+<figure class="history-figure">
+  <img src="figures/US7950654B2-p04.png" width="995" height="1346" alt="Tenbrock's vacuum head lifting a strip from a tray toward a sprocket drive">
+  <figcaption>In Tenbrock's fig. 2, vacuum head 122 lifts the film up the guide post toward sprocket 132. <a href="sources/US7950654B2.pdf#page=4">US7950654B2, fig. 2</a></figcaption>
+</figure>
+</div>
 
 ## PowerFilm Plus as a commercial comparison
 
-Pacific Image specifies batches of up to ten standard 35 mm strips, each two to six frames long. This is evidence for a commercial batch feeder in that length band. The manual shows the insertion guides and roller access. The project photos and feeding footage show the angled entrance, rollers and two felt-like supports. The idea that those supports push the dwindling stack into the pickup roller remains the project's interpretation. A patent-to-product match for that mechanism remains unverified. [Manufacturer specifications](https://www.scanace.com/product/film-scanners/powerfilm-plus) · [Manufacturer manual](https://www.scanace.com/archive/scanner/PF%20Plus/PowerFilm%20Plus_User_Manual-2023.pdf) · [Project observations](../../docs/2-pickup-and-separation.md#passive-separation-inspired-by-powerfilm-plus)
+Pacific Image's PowerFilm Plus shows what a scanner on the market can handle. Its manual specifies up to ten standard 35 mm strips, two to six frames each, and asks for smooth ends and uncurled film. At the entrance, two felt-like supports sit beside the rollers. They may help present the next strip as the stack thins. The footage shows where they sit, while their job in the feed cycle is still an open question. [PowerFilm Plus manual, p. 8](https://www.scanace.com/archive/scanner/PF%20Plus/PowerFilm%20Plus_User_Manual-2023.pdf#page=8) · [Project observations](../../docs/2-pickup-and-separation.md#passive-separation-inspired-by-powerfilm-plus)
+
+<figure class="history-figure">
+  <img src="../../images/powerfilm-plus-felt-supports-annotated.png" width="619" height="302" alt="PowerFilm Plus entrance with blue arrows pointing to two felt-like supports beside the roller path">
+  <figcaption>The blue arrows point to the supports at the feed entrance. <a href="../../docs/2-pickup-and-separation.md#powerfilm-plus-pickup-photos">More views of the PowerFilm Plus pickup</a></figcaption>
+</figure>
+
+A single loose frame is shorter than the manual's minimum. For this project, the question is whether the pickup can present a curled frame to the next grip while still holding it securely, with the rest of the stack left behind.
+
+</article>
