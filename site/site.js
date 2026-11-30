@@ -27,6 +27,23 @@ imageViewer.addEventListener('click', (event) => {
   if (event.target === imageViewer) imageViewer.close();
 });
 
+const patentNavigation = document.querySelector('.patent-adjacent');
+if (patentNavigation) {
+  const previousPatent = patentNavigation.querySelector('a[rel="prev"]');
+  const nextPatent = patentNavigation.querySelector('a[rel="next"]');
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.repeat || event.isComposing ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const link = event.key === 'ArrowLeft' ? previousPatent : event.key === 'ArrowRight' ? nextPatent : null;
+    if (!link || imageViewer.open || event.target.isContentEditable ||
+        event.target.closest?.('input, select, textarea, [role="slider"]')) return;
+
+    event.preventDefault();
+    window.location.assign(link.href);
+  });
+}
+
 const diagrams = document.querySelectorAll('pre:has(> .language-mermaid)');
 if (diagrams.length && window.mermaid) {
   window.mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: 'neutral' });

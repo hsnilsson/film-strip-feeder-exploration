@@ -54,7 +54,6 @@ for (const definition of archiveDefinitions) {
     ['History', directory + '/history.md'],
     ['Mechanisms', directory + '/mechanisms.md'],
     ['Mechanism views', directory === flatnessDirectory ? mechanismPage : pickupModelsPage],
-    ['Research method', directory + '/methodology.md'],
   ];
   const archive = { ...definition, catalogFile, catalog, nav };
   archives.push(archive);
@@ -236,9 +235,17 @@ function archiveGallery(file, archive) {
 
 function patentNavigation(file, archive, index) {
   const { patents } = archive.catalog;
-  const adjacent = [[patents[index - 1], 'Previous'], [patents[index + 1], 'Next']];
-  const entries = adjacent.map(([entry, label]) => entry
-    ? link(file, patentPage(archive, entry), label + ' · ' + entry.id + ' · ' + entry.title) : '<span></span>');
+  const adjacent = [
+    [patents[index - 1], 'prev', 'Previous patent', '←', 'ArrowLeft'],
+    [patents[index + 1], 'next', 'Next patent', '→', 'ArrowRight'],
+  ];
+  const entries = adjacent.map(([entry, rel, label, arrow, key]) => {
+    const icon = `<span class="patent-adjacent-arrow" aria-hidden="true">${arrow}</span>`;
+    if (!entry) return `<span role="link" aria-disabled="true">${icon}<span>${label}</span></span>`;
+    return `<a href="${href(file, patentPage(archive, entry))}" rel="${rel}" aria-keyshortcuts="${key}">
+      ${icon}<span>${label}<small>${escape(entry.id + ' · ' + entry.title)}</small></span>
+    </a>`;
+  });
   return '<nav class="patent-adjacent" aria-label="Adjacent patents">' + entries.join('') + '</nav>';
 }
 
@@ -283,6 +290,7 @@ for (const [file, output] of outputs) {
   const archiveHome = archive?.nav[0][1] === file;
   const index = archive?.catalog.patents.findIndex((entry) => patentPage(archive, entry) === file) ?? -1;
   const patent = archive?.catalog.patents[index];
+  const adjacentPatents = patent ? patentNavigation(file, archive, index) : '';
   const { content, headings, title, mermaid } = renderMarkdown(file, await read(file), patent);
   const viewsForArchive = archive === flatnessArchive ? mechanics : archive === pickupArchive ? pickupModels : null;
   const views = patent ? viewsForArchive?.render(file, patent) : undefined;
@@ -332,10 +340,10 @@ for (const [file, output] of outputs) {
         </nav>
       </details>
     </aside>
-    <main id="main">${pageContent}
+    <main id="main">${adjacentPatents}${pageContent}
       ${archiveHome ? archiveGallery(file, archive) : ''}
       ${modelIndex ?? ''}
-      ${index >= 0 ? patentNavigation(file, archive, index) : ''}
+      ${adjacentPatents}
       <footer class="page-footer"><a href="${sourceLink(file)}">View source on GitHub</a></footer>
     </main>
     ${archiveHome ? '' : toc}

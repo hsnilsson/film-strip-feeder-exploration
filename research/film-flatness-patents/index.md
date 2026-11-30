@@ -2,7 +2,7 @@
 
 Browse original drawings of how cameras, printers and scanners held film flat. Select a drawing to enlarge it or open a patent to explore its mechanism.
 
-[Historical context](history.md) · [Mechanical principles](mechanisms.md) · [Research method and gaps](methodology.md) · [Machine-readable catalog](catalog.json)
+[Historical context](history.md) · [Mechanical principles](mechanisms.md) · [Machine-readable catalog](catalog.json)
 
 <details class="archive-files">
 <summary>Browse archive files on GitHub</summary>
