@@ -1,6 +1,8 @@
-import { figures as f, record, sheet, roller, shaft, sectionOfPath, iso, plan, end, side, detail } from './geometry.js';
+import { figures as f, record, sheet, roller, shaft, iso, plan, end, side, detail } from './geometry.js';
 import { holderFaces } from './hoffmaster.js';
 import { scanGate } from './kodak-scan-gate.js';
+import { beltClamp } from './kodak-belt-clamp.js';
+import { rollingScanner } from './kodak-rolling-scanner.js';
 
 const wideFilm = (g,state) => {
   g.frame('base',0,0,0,6.83,6.11,.36,.81);
@@ -11,26 +13,6 @@ const wideFilm = (g,state) => {
     if (state==='four') g.sweep('moving',[0,s*1.94,1.20],[0,s*(1.94+shift),.37],.12);
   }
 };
-
-function guideAtScanRoll(g, { lead, open }) {
-  const radius = 1.34, z = 1.48;
-  g.frame('base',0,0,0,5.31,7.94,.2,.41);
-  roller(g,'support',0,z,radius,4.62);
-  roller(g,'steel',0,z,.20,5.21);
-  const route = [[0,-4.76,1.54],[0,-2.17,1.68],
-    ...g.arc([0,0,z],radius+.013,150,31,30),[0,2.22,1.73],[0,4.70,1.67]];
-  g.ribbon('film',sectionOfPath(route,lead,4.50),3.94);
-  for (const x of [-1.69,1.69]) {
-    g.ribbon('dark',g.arc([x,0,z],radius+.036,117,54,21),.28);
-    for (const s of [-1,1]) {
-      const pin = [x,s*1.13,3.25];
-      g.cylinder('steel',[x-.20,pin[1],pin[2]],[x+.20,pin[1],pin[2]],.083);
-      g.around('x',pin,-s*open,()=>{
-        g.track('moving',[pin,[x,s*.94,2.66],[x,s*.62,2.73],[x,s*.13,2.855]],.22,.065);
-      });
-    }
-  }
-}
 
 export const models = {
   US2824491A: {
@@ -87,90 +69,8 @@ export const models = {
   f(9,[['14','The alternative shuttle-type advance is separate from the flattening blade.','advance']]),
   f(10,[['15','Perspective of the second transport clamp.','alternate',iso]]),
   f(11,[['16','Section through the second clamp while pressing the film.','alternate',end],['17','The second clamp clears the film for advance.','released',end],['18','Cross section over the aperture and opposed contact edges.','alternate',side]])),
-  US5028956A: record('Kodak belt-fed transverse clamp', (g,state,pose) => {
-    if (state==='press' || state==='tension') return wideFilm(g,state);
-    const clamped=state==='clamped';
-    const ax=-1.76;
-    const filmZ=.446;
-    const beltZ=.764;
-    const r=.30;
-    const thickness=.018;
-    // Platen 3, horizontal track 4 and the transverse aperture 5.
-    g.frame('base',0,0,0,6.15,7.72,.43,1.46,1.81);
-    g.box('support',-2.58,0,.43,.18,5.98,.16);
-    g.box('support',2.62,0,.43,.20,5.98,.17);
-    for (const s of [-1,1]) {
-      const y=s*3.24;
-      roller(g,'steel',y,beltZ,r,.36,ax);
-      const drop=.54*Math.tan(10*Math.PI/180);
-      g.sweep('support',[ax,y,.37],[ax,s*3.78,.37-drop],.68,.16);
-    }
-    const stretch = pose.stretch ?? (clamped ? .08 : 0);
-    sheet(g,'film',.02 + stretch/2,pose.feed ?? 0,filmZ,4.86 + stretch,7.35);
-    // Belt wrap along Y. The low run is tangent to the film and bar 18 touches it for scanning.
-    const belt = (radius) => [...g.arc([ax,3.24,beltZ],radius,90,-90),...g.arc([ax,-3.24,beltZ],radius,-90,-270)];
-    const inner=belt(r), outer=belt(r+thickness);
-    g.ribbon('dark',[...inner,inner[0]],.36);
-    g.ribbon('dark',[...outer,outer[0]],.36);
-    for (const x of [ax-.18,ax+.18]) {
-      for(let i=0;i<outer.length;i++) {
-        const j=(i+1)%outer.length;
-        g.face('dark',[inner[i],inner[j],outer[j],outer[i]].map(([,y,z])=>[x,y,z]),false);
-      }
-    }
-    if (state==='wrap') return;
-    const barZ=pose.bar ?? (clamped?beltZ-r:.515);
-    g.box('moving',ax,0,barZ,.23,5.36,.445);
-    const cyX=pose.x ?? (clamped?2.10:1.93);
-    const cyZ=pose.z ?? (clamped?filmZ+.174:.86);
-    g.cylinder('moving',[cyX,-2.69,cyZ],[cyX,2.69,cyZ],.174);
-    g.box('moving',cyX,0,cyZ+.08,.29,5.40,.22);
-    for (const y of [-1.92,1.92]) {
-      const crest=pose.crest ?? (clamped?1.30:1.43);
-      const points=[[-2.85,y,.98],[-2.61,y,pose.arm ?? (clamped?1.04:.98)],[-2.30,y,pose.arm ?? (clamped?1.05:.98)],
-        [ax-.1,y,barZ+.25],[ax+.19,y,barZ+.25],[-.93,y,crest],[cyX-.24,y,cyZ+.28],[cyX,y,cyZ+.28]];
-      g.track('spring',points,.28,.066);
-      g.sweep('drive',[-2.70,y,crest+.08],[-.87,y,crest+.08],.27,.16);
-    }
-    g.cylinder('steel',[-2.68,-2.74,1.41],[-2.68,2.76,1.41],.12);
-    if (state==='drive') {
-      g.cylinder('drive',[-3.18,2.83,1.63],[-2.55,2.83,1.63],.51);
-      g.cylinder('drive',[-2.70,-3.24,beltZ],[-1.91,-3.24,beltZ],.29);
-      g.track('moving',[[-2.59,2.74,1.41],[-2.59,2.74,1.78],[-2.59,2.24,1.91]],.23);
-    }
-  }, f(2,[['1','Prior-art review of downward loads around the aperture.','press'],['2','Prior-art section across the clamped film and aperture.','press',end],['3','Lateral tension principle in perspective.','tension'],['4','Section resolves downward and outward force at opposite film margins.','tension',end]]),
-  f(3,[['5','Both spring arms carry both tie bars. A separate motor advances the belt around its pulleys.','drive'],['6','The lower belt run follows the working surface and wraps the pulleys at the sloped ends.','wrap',side]]),
-  f(4,[['7A','During advance only the belt contacts the upper face of the film. The tie bar and far cylinder are clear.','working',end],['7B','The tie bar loads the lower belt first. The far cylinder then presses down and outward.','clamped',end]])),
-  US5088813A: record('Scanner guide fingers and belt wrap', (g,state,pose) => {
-    if (pose.lead !== undefined) return guideAtScanRoll(g,pose);
-    const curl=state.startsWith('curl');
-    const radius=1.43;
-    if (curl) {
-      const height={curlA:.76,curlB:.54,curlC:.30,curlD:.13}[state] ?? .69;
-      const points=Array.from({length:17},(_,i)=>{const t=i/8-1;return [2.10*t,0,.22+height*t*t];});
-      g.ribbon('film',points,4.7,[0,1,0]);
-      for (const x of [-1.68,1.68]) g.box('moving',x,.02,.25+height*.64,.29,2.85,.17);
-      g.box('base',0,0,0,5.18,4.86,.16);
-      return;
-    }
-    for (const y of [-1.72,1.72]) {
-      roller(g,'support',y,1.48,radius,4.34);
-      roller(g,'steel',y,1.48,radius+.06,.14,-2.18);
-      roller(g,'steel',y,1.48,radius+.06,.14,2.18);
-    }
-    for (const x of [-1.58,1.58]) {
-      for (const y of [-1.78,1.78]) g.ribbon('dark',g.arc([x,y,1.48],1.48,23,158),.24);
-      if (state!=='no-guide' && state!=='wrap') {
-        g.track('moving',[[x,-3.17,3.21],[x,-2.17,3.10],[x,-1.43,2.97],[x,-.95,2.82]],.23,.09);
-        g.track('moving',[[x,3.17,3.21],[x,2.17,3.10],[x,1.43,2.97],[x,.95,2.82]],.23,.09);
-      }
-    }
-    g.ribbon('film',[[0,-3.12,2.46],...g.arc([0,-1.72,1.48],1.467,142,45),[0,0,2.52],...g.arc([0,1.72,1.48],1.467,135,38),[0,3.12,2.46]],3.75);
-    if (state!=='wrap') g.frame('base',0,0,0,5.8,7.10,.38,.50);
-  },f(2,[['1','Scanner transport with the movable guides omitted.','no-guide'],['2','The scan region sits beside the roller pair.','no-guide',side]]),
-  f(3,[['3','The two movable end guides are visible with outer parts removed.','working'],['4','Belt and guide positions around a roller at the gate.','working',side]]),
-  f(4,[['5','One belt wraps around the film-support roller.','wrap',side],['6','The free film end can curl as it leaves its support.','curl',iso],
-    ['7A','Curl close to the unsupported end.','curlA',end],['7B','Curl at the next position along the strip.','curlB',end],['7C','Curl at an intermediate position farther into the film.','curlC',end],['7D','The more supported region has less curl.','curlD',end]])),
+  US5028956A: beltClamp,
+  US5088813A: rollingScanner,
   US5111241A: record('Bernoulli scan gate', (g,state,pose) => {
     g.frame('base',0,0,0,5.80,5.07,.47,.60);
     // Keep the narrow line opening clear. The film rides just above the two faces.

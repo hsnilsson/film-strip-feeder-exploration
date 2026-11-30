@@ -2,6 +2,7 @@ import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import * as flatnessModels from '../research/film-flatness-patents/mechanism-views/assets/models/index.js';
+import { playbackPerspectives } from '../research/film-flatness-patents/mechanism-views/assets/models/playback.js';
 
 const sharedAssets = 'research/film-flatness-patents/mechanism-views/assets/';
 
@@ -99,9 +100,9 @@ export async function createPatentModels({ root, archive, directory, patents, hr
         <button type="button" data-model-view="${i}">Show in 3D</button>
         <p>${escape(caption)}</p></li>`).join('');
     const modelModule = ` data-model-module="${href(from, modelModulePath)}${modelVersion}"`;
-    const { label = 'pickup cycle', views: playbackViews } = model.playback;
-    const playbackView = playbackViews?.length > 1
-      ? `<label class="playback-view">Playback view <select>${playbackViews.map(({ label }) => `<option>${escape(label)}</option>`).join('')}</select></label>` : '';
+    const { label = 'pickup cycle' } = model.playback;
+    const playbackViews = playbackPerspectives(model.playback);
+    const playbackView = `<label class="playback-view">Playback view <select>${playbackViews.map(({ label }) => `<option>${escape(label)}</option>`).join('')}</select></label>`;
     const playback = `<div class="model-playback" hidden role="group" aria-label="${label}">
       <div class="playback-controls">
         <button type="button" class="playback-toggle">Play ${label}</button>

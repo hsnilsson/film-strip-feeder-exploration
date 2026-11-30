@@ -1,5 +1,7 @@
 import { mechanism as m } from './sequences.js';
 import { scanGateMotion } from './kodak-scan-gate.js';
+import { beltClampMotion } from './kodak-belt-clamp.js';
+import { rollingScannerMotion } from './kodak-rolling-scanner.js';
 
 export const motions = {
   US450794A: m('working', [70,26,1.09], [
@@ -19,12 +21,7 @@ export const motions = {
     [4.4,'8','Withdraw the claw',{ clear:1,cam:248 },'With the claw clear, the gate keeps the film in place.'],
     [6.1,'6','Return without moving film',{ claw:.44,cam:360 }],
   ], [0,0,.87,4.0]),
-  US5088813A: m('working', [61,28,1.15], [
-    [0,'5','Guide the strip into the belt wrap',{ lead:4.51,open:21 }],
-    [2.4,'4','Guide the free end at the crown',{ lead:5.21,open:0 },'The fingers approach the loose end beside the scan line. The belt retains the strip at the roll.'],
-    [4.3,'3','Support the end across the line',{ lead:6.39 },'The curved guide surfaces continue the roller reference as the end moves through.'],
-    [6.0,'5','Continue off the roll',{ lead:8.44,open:21 }],
-  ], [0,0,1.7,5.15]),
+  US5088813A: rollingScannerMotion,
   US5461492A: m('pre', [30,39,1.10], [
     [0,'8','Advance through preliminary scan',{ film:-1.19,carriage:0,clearance:.29 }],
     [2,'8','Sample the moving strip',{ film:1.08 }],
@@ -217,14 +214,7 @@ export const motions = {
     [4.9,'6','Draw against the pins',{ travel:0,edge:2.21 },'The curved blade deflects outward after contact while the pinned edge stays registered.'],
     [6.8,'7','Withdraw to advance',{ travel:.91,pin:.19,edge:1.96,gap:.91 }],
   ], [0,0,1.0,4.2]),
-  US5028956A: m('working', [14,17,1.22], [
-    [0,'7A','Belt advances the film',{ feed:-.53,bar:.515,x:1.93,z:.86,crest:1.43,arm:.98,stretch:0 }],
-    [1.5,null,null,{ feed:0 }],
-    [2.8,'7B','Tie bar loads the belt',{ bar:.464,crest:1.38,arm:1.01 },'The near tie bar presses against the belt, which holds that film margin on the platen. The far cylinder is still clear.'],
-    [4.05,null,null,{ x:1.99,z:.62,crest:1.34 }],
-    [5.25,'7B','Far cylinder loads outward',{ x:2.10,crest:1.30,arm:1.05,stretch:.08 },'After contacting the far margin, the cylinder moves outward. The loaded belt holds the near margin.'],
-    [7.0,'7A','Clear for advance',{ bar:.515,x:1.93,z:.86,crest:1.43,arm:.98,stretch:0 }],
-  ], [0,0,.81,4.1]),
+  US5028956A: beltClampMotion,
   US5258807A: m('working', [42,28,1.13], [
     [0,'7','Open the gimbal',{ height:.40,angle:34,side:0,end:0 }],
     [2.5,'8','Settle on four edges',{ angle:0 },'The hinged member brings the four inclined strips onto the film.'],

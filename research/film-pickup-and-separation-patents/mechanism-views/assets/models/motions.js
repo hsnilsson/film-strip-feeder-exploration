@@ -1,5 +1,7 @@
 import { mechanism as m } from '../../../../film-flatness-patents/mechanism-views/assets/models/sequences.js';
 
+import { gretagHopperMotion } from './swinging-strip.js';
+
 export const motions = {
   US4239202A: m('working', [60,24,1.16], [
     [0,'1','Traverse towards the exposed notch',{ position:.64,wedge:.49,peel:0,fall:0 }],
@@ -152,14 +154,7 @@ export const motions = {
     [1.8,'5A','Land the sealing lip',{ gap:.001 }],
     [3.8,'5B','Open an air path',{ gap:0,arch:.17,air:1 },'Vacuum draws film against the shaping feature. The local arch creates a passage into the gap at the film edge.'],
   ], [0,.15,.6,1.59]),
-  US6556276B2: m('working', [63,32,1.17], [
-    [0,'4B','Square the stack',{ swing:-13,take:0,gap:.32,release:0,lead:0 },'The spring-biased plate presents the strip ends against the stop.'],
-    [1.5,'4A','Seal on the exposed strip',{ swing:0,take:1 },'The pivot arm reaches the exposed strip with its vacuum cup.'],
-    [4,'4A','Swing towards the open nip',{ swing:62 },'The arm rotates about its fixed pivot. The cup moves the strip end into the gap below the upper driven roller.'],
-    [5.25,'4A','Close the lower roller',{ gap:0 },'The movable lower roller forms the nip with the upper drive roller.'],
-    [6.2,null,null,{ release:.16 }],
-    [8.15,'3','Take the strip forward',{ lead:1.35 },'The exit pair transmits the strip into the existing scanner feed path.'],
-  ], [0,.24,1.23,3.8]),
+  US6556276B2: gretagHopperMotion,
   EP1267203B1: m('line', [67,26,1.14], [
     [0,'3','Rest on the cartridge rails',{ slide:0,mount:0,tilt:0,projection:.55,settle:0 }],
     [1.8,'4','Catch the lowest mount',{ slide:.36,mount:.36 },'The low feed step contacts the rear of the bottom mount.'],

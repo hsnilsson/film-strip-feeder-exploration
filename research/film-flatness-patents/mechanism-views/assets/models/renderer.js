@@ -65,6 +65,9 @@ export function makeRenderer(canvas) {
   const modes = [gl.TRIANGLES, gl.LINES, gl.TRIANGLES];
   let sizes = [0, 0, 0];
   let radius = 1;
+  let transparentOrder = [];
+  let transparentData = new Float32Array();
+  let orderedData = new Float32Array();
 
   function mesh(faces, focus) {
     const colors = new Map();
@@ -74,8 +77,14 @@ export function makeRenderer(canvas) {
     };
     const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
     const data = [[], [], []];
+    transparentOrder = [];
     for (const { vertices, fill, edge, shade = 1, opacity = 1 } of faces) {
       const triangles = data[opacity < 1 ? 2 : 0];
+      if (opacity < 1) {
+        const center = [0, 0, 0];
+        for (const p of vertices) for (let i = 0; i < 3; i++) center[i] += p[i] / vertices.length;
+        transparentOrder.push({ center, start: triangles.length, length: (vertices.length - 2) * 21, depth: 0 });
+      }
       const rgba = [...rgb(fill).map((value) => value*shade), opacity];
       for (const p of vertices) {
         for (let axis = 0; axis < 3; axis++) {
@@ -94,10 +103,14 @@ export function makeRenderer(canvas) {
       }
     }
     sizes = data.map((vertices, index) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffers[index]);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
+      if (index !== 2) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffers[index]);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
+      }
       return vertices.length / 7;
     });
+    transparentData = new Float32Array(data[2]);
+    if (orderedData.length !== transparentData.length) orderedData = new Float32Array(transparentData.length);
     const middle = focus?.slice(0,3) ?? low.map((value, i) => (value + high[i])/2);
     gl.uniform3f(center, ...middle);
     radius = focus?.[3] ?? Math.max(...high.map((value, i) => value - low[i])) / 2;
@@ -116,9 +129,28 @@ export function makeRenderer(canvas) {
     }
     const size = .74 * zoom / radius;
     gl.uniform2f(scale, size*Math.min(1,height/width), size*Math.min(1,width/height));
-    gl.uniform2f(angles, rotation*Math.PI/180, tilt*Math.PI/180);
+    const yaw = rotation*Math.PI/180;
+    const pitch = tilt*Math.PI/180;
+    gl.uniform2f(angles, yaw, pitch);
+    if (transparentOrder.length) {
+      const direction = [-Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch)];
+      for (const face of transparentOrder) {
+        const [x,y,z] = face.center;
+        face.depth = x*direction[0] + y*direction[1] + z*direction[2];
+      }
+      transparentOrder.sort((a,b) => a.depth - b.depth || a.start - b.start);
+      let offset = 0;
+      for (const { start, length } of transparentOrder) {
+        orderedData.set(transparentData.subarray(start, start + length), offset);
+        offset += length;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers[2]);
+      gl.bufferData(gl.ARRAY_BUFFER, orderedData, gl.DYNAMIC_DRAW);
+    }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     for (let i = 0; i < modes.length; i++) {
+      // Blend distant translucent faces first without letting them hide the layers behind them.
+      gl.depthMask(i !== 2);
       if (i === 1) gl.disable(gl.POLYGON_OFFSET_FILL);
       else gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers[i]);
@@ -126,6 +158,7 @@ export function makeRenderer(canvas) {
       gl.vertexAttribPointer(color, 4, gl.FLOAT, false, 28, 12);
       gl.drawArrays(modes[i], 0, sizes[i]);
     }
+    gl.depthMask(true);
   }
 
   return { mesh, draw };

@@ -1,5 +1,5 @@
 import { f, record, sheet, roller, shaft, end, side, iso, plan, detail, pile, tray, film, cup, gear } from './shared.js';
-import { swingingStrip } from './swinging-strip.js';
+import { gretagHopper } from './swinging-strip.js';
 
 function mount(g,x,y,z,part='steel'){
   g.frame(part,x,y,z,2.90,2.91,.105,.38);
@@ -158,46 +158,7 @@ export const models = {
   f(20,[['15A','A second view of the modified retainer in its first position.','retainerB',side],
     ['15B','The arm and guide in the other position.','retainerB-open',side]])),
 
-  US6556276B2: record('Strip hopper with swinging sucker and closing nip',(g,state,pose)=>{
-    if (pose.swing !== undefined) return swingingStrip(g, pose);
-    if(state==='negative'){
-      sheet(g,'film',0,0,.45,2.62,8.42);
-      for(const x of [-1.06,1.06]) for(let y=-3.90;y<4.0;y+=.46) g.box('dark',x,y,.45,.16,.21,.032);
-      for(const y of [-2.74,0,2.74]) g.frame('steel',0,y,.463,1.63,2.42,.035,.058);
-      return;
-    }
-    const stage=state==='overview' || state==='plan';
-    const atStack=state==='pickup';
-    const stop=.42;
-    g.frame('base',0,.56,0,5.68,8.11,.30,.45);
-    const zp=.55;
-    g.around('x',[0,stop,zp],54,()=>{
-      tray(g,{y:-1.96,z:.29,width:3.19,length:3.97,wall:.27});
-      pile(g,{y:-1.93,z:.54,width:2.81,length:3.73,height:.28,part:'film'});
-      g.box('support',0,-.05,.54,3.05,.18,.59);
-      for(const x of [-1.34,1.34]) g.spring('spring',[x,-2.00,.49],[x*.70,-2.00,.83],.12);
-      roller(g,'support',-1.12,1.07,.21,3.02);
-    });
-    const y=atStack?.05:1.56;
-    const contact=atStack?1.12:1.26;
-    cup(g,0,y,contact,.37);
-    roller(g,'steel',.43,1.81,.11,3.18);
-    g.track('moving',[[0,.43,1.81],[0,y+.50,contact+.62],[0,y,contact+.69]],.29,.22);
-    if(!atStack) film(g,[[.29,1.10],[.81,1.16],[y,contact],[2.67,contact]],2.81);
-    roller(g,'drive',2.07,1.54,.27,3.05);
-    roller(g,'moving',2.07,atStack?.77:.995,.27,3.05);
-    if(stage || state==='path'){
-      for(const yy of [2.88,3.69]) roller(g,'steel',yy,1.06,.19,3.01);
-      g.frame('support',0,3.14,.82,3.46,2.11,.19,.34);
-      if(stage) g.box('dark',1.70,3.17,1.03,1.16,1.53,1.08);
-    }
-  },f(1,[['3 cover','Cover drawing follows the strip across the digital reorder unit.','path',side]]),
-  f(2,[['1','The strip feeder, scan and operator stations in the reorder machine.','overview',iso],
-    ['2','Plan of the reorder machine and insertion area.','plan',plan]]),
-  f(3,[['3','Cross section follows the picked strip into the existing scanner.','path',side]]),
-  f(4,[['4A','The cup pivots from the registered end of the pile toward a nip that closes for handoff.','working',side],
-    ['4B','End view of the spring-squared hopper and guides.','pickup',end],
-    ['5','A conventional strip has image frames and rows of perforations.','negative',plan]])),
+  US6556276B2: gretagHopper,
 
   EP1267203B1: record('Slide cartridge with rising separator projection',(g,state,pose)=>{
     const close=['lip','lip-work'].includes(state);
