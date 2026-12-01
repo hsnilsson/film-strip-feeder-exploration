@@ -68,7 +68,21 @@ if (explorer) {
   const status = explorer.querySelector('#result-count');
   const views = [...controls.querySelectorAll('[data-view]')];
   const cards = [...results.children];
+  const evidenceFilter = filters.elements.evidence;
   let view = 'gallery';
+
+  if (evidenceFilter) {
+    const selection = new URL(location.href).searchParams.get('evidence');
+    if ([...evidenceFilter.options].some(({ value }) => value === selection)) evidenceFilter.value = selection;
+  }
+
+  function updateEvidenceUrl() {
+    if (!evidenceFilter) return;
+    const url = new URL(location.href);
+    if (evidenceFilter.value) url.searchParams.set('evidence', evidenceFilter.value);
+    else url.searchParams.delete('evidence');
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+  }
 
   function updateFilters() {
     extraFilters.open = !mobile.matches;
@@ -81,13 +95,14 @@ if (explorer) {
   }
 
   function render() {
-    const { q, mechanism, application, company, status: legalStatus, from, to } = Object.fromEntries(new FormData(filters));
+    const { q, mechanism, application, company, status: legalStatus, evidence, from, to } = Object.fromEntries(new FormData(filters));
     const words = normalise(q).trim().split(/\s+/).filter(Boolean);
     const visible = cards.filter(({ dataset }) =>
       (!mechanism || dataset.mechanisms.split(' ').includes(mechanism)) &&
       (!application || dataset.application === application) &&
       (!company || dataset.company === company) &&
       (!legalStatus || dataset.status === legalStatus) &&
+      (!evidence || dataset.evidence === evidence) &&
       (!from || Number(dataset.year) >= Number(from)) &&
       (!to || Number(dataset.year) <= Number(to)) &&
       words.every((word) => normalise(dataset.search).includes(word)));
@@ -125,12 +140,14 @@ if (explorer) {
   }
 
   filters.addEventListener('input', render);
+  evidenceFilter?.addEventListener('change', updateEvidenceUrl);
   filters.addEventListener('submit', (event) => {
     event.preventDefault();
     render();
   });
   controls.querySelector('.clear').addEventListener('click', () => {
     filters.reset();
+    updateEvidenceUrl();
     render();
     filters.elements.q.focus();
   });

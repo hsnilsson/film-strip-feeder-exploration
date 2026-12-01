@@ -1,8 +1,8 @@
 # Film flatness patent archive
 
-Browse original drawings of how cameras, printers and scanners held film flat. Select a drawing to enlarge it or open a patent to explore its mechanism.
+Browse original drawings of how cameras, printers and scanners held film flat. Use the Product evidence filter to find documented machines or open an assessment on a patent card to see the sources.
 
-[Historical machine photos](../historical-machine-photos.md) · [Historical context](history.md) · [Mechanical principles](mechanisms.md) · [Machine-readable catalog](catalog.json)
+[Product evidence report](../film-flatness-product-trace.md) · [Film gate case studies](../historical-machine-photos.md#film-gate-case-studies) · [Historical context](history.md) · [Mechanical principles](mechanisms.md) · [Machine-readable catalog](catalog.json)
 
 <details class="archive-files">
 <summary>Browse archive files on GitHub</summary>

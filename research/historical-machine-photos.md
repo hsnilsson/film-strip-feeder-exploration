@@ -2,7 +2,49 @@
 
 # Historical machine photos
 
-Photographs of built machines that handle photographic film, with links to the [pickup and separation archive](film-pickup-and-separation-patents/index.md) and the [film flatness archive](film-flatness-patents/index.md). See the [loose 35 mm strip feeders](#loose-35-mm-strip-feeders) for Gretag and Tenbrock.
+Photographs of built machines that handle photographic film. See the [film gate case studies](#film-gate-case-studies) for comparisons with patent drawings and the [loose 35 mm strip feeders](#loose-35-mm-strip-feeders) for Gretag and Tenbrock. [Pickup and separation archive](film-pickup-and-separation-patents/index.md) · [Film-flatness archive](film-flatness-patents/index.md)
+
+## Film gate case studies
+
+[Product evidence report for all 47 patents](film-flatness-product-trace.md)
+
+### Kodak Auto Gate 2000
+
+<div class="history-figures gate-comparison">
+  <figure class="history-figure">
+    <img src="https://cdn11.bigcommerce.com/s-a1x7hg2jgk/images/stencil/1280x1280/products/26741/370130/Kodak-PCD-35mm-Film-Scanner-from-Auto-Gate-2000-Photo-CD-Unit-As-Is_146540__43692.1786449216.jpg?c=2" width="1280" height="960" alt="Kodak Auto Gate 2000 from above, showing the rectangular scan opening and a thin belt stretched between rollers along one long edge">
+    <figcaption><strong>Machine photo.</strong> Look along the lower edge of the rectangular opening for the transport belt and its end rollers. Photograph from the <a href="https://recycledgoods.com/kodak-pcd-35mm-film-scanner-from-auto-gate-2000-photo-cd-unit-as-is/">Recycled Goods listing</a>.</figcaption>
+  </figure>
+  <figure class="history-figure">
+    <img src="film-flatness-patents/figures/US5028956A-p03.png" width="1107" height="1568" alt="Kodak patent drawing showing the gate in perspective and a side view of the thin drive belt and its two end rollers">
+    <figcaption><strong>Patent drawing.</strong> Belt 14 and rollers 16 run beside the opening. Fig. 6 shows them in section along the film path. <a href="film-flatness-patents/sources/US5028956A.pdf#page=3">US5028956A, Figs. 5–6</a>.</figcaption>
+  </figure>
+</div>
+
+The box identifies the assembly as **FSU936AA**. The belt layout and spring-arm positions make it a strong candidate. The clamp motion at the opposite edge and the scanner revision still need to be identified. [Photographs of the surviving gate and box](https://recycledgoods.com/kodak-pcd-35mm-film-scanner-from-auto-gate-2000-photo-cd-unit-as-is/) · [Patent and evidence](film-flatness-patents/patents/US5028956A.md#commercial-evidence-and-sources) · [Detailed comparison](film-flatness-product-trace.md#auto-gate-2000-marked-fsu936aa)
+
+<details class="archive-files">
+<summary>Oblique view of the spring arms</summary>
+<figure class="history-figure">
+  <img src="https://cdn11.bigcommerce.com/s-a1x7hg2jgk/images/stencil/1280x1280/products/26741/370134/Kodak-PCD-35mm-Film-Scanner-from-Auto-Gate-2000-Photo-CD-Unit-As-Is_146544__73617.1786449217.jpg?c=2" width="1280" height="960" alt="Oblique view showing the copper-colored spring arms beside the Kodak film opening and the external timing belt near the adjustment knob">
+  <figcaption>The angled view shows where the copper-colored spring arms are fixed beside the opening. The toothed belt beside the knob is the external drive. Photograph from the <a href="https://recycledgoods.com/kodak-pcd-35mm-film-scanner-from-auto-gate-2000-photo-cd-unit-as-is/">Recycled Goods listing</a>.</figcaption>
+</figure>
+</details>
+
+### Fairchild K-3B aerial camera
+
+<div class="history-figures gate-comparison">
+  <figure class="history-figure">
+    <img src="../images/archive-machines/fairchild-k3b.jpg" width="1015" height="742" alt="Fairchild K-3B mounted inside an aircraft, with its lens pointing down through a circular opening">
+    <figcaption><strong>Machine photo.</strong> The box-shaped magazine sits above the downward-facing lens. U.S. Army Air Corps photograph, cropped from the <a href="https://upload.wikimedia.org/wikipedia/commons/d/db/Annual_report_of_the_Board_of_Regents_of_the_Smithsonian_Institution_%28IA_annualreportofbo1936smit%29.pdf#page=495">Smithsonian Report for 1936, Baisley, plate 3, fig. 2</a>.</figcaption>
+  </figure>
+  <figure class="history-figure">
+    <img src="film-flatness-patents/figures/US2131926A-p04.png" width="1115" height="1587" alt="Fairchild patent cross-section through the film supply roll, metering rollers and pressure plate inside the magazine">
+    <figcaption><strong>Patent drawing.</strong> At the bottom of the section, the vacuum pressure plate (14) sits above the film (11). The plate retracts to give the film clearance during winding. <a href="film-flatness-patents/sources/US2131926A.pdf#page=4">US2131926A, Fig. 6</a>.</figcaption>
+  </figure>
+</div>
+
+The Sixth Army's 1945 equipment table identifies the detachable magazine with a vacuum back and an external suction supply. The installed camera photo shows the housing. An interior view of a specific magazine could establish whether the pressure plate retracts to clear the film during winding. [Patent and evidence](film-flatness-patents/patents/US2131926A.md#commercial-evidence-and-sources) · [Detailed comparison](film-flatness-product-trace.md#fairchild-k-3b-vacuum-magazine) · [Surviving K-3B at the Smithsonian](https://avpreservation.si.edu/object/nasm_A19710955000)
 
 ## Recordak microfilm reader
 
@@ -12,15 +54,6 @@ Photographs of built machines that handle photographic film, with links to the [
 </figure>
 
 The table-top reader resembles the 16 mm Model 8 in a documented Kodak photograph. The 1934 exhibition showed 16 mm film from the committee's project, and correspondence records that Recordak lent the project a Model 8 shortly before the meeting. The newspaper caption leaves the model unspecified. For Hopkins's glass-carrier interlock, the separate product lead is the 35 mm Library Model A. Binkley's manual describes its quadrant view and positioning lever, features comparable to Hopkins's Figs. 1 and 5. [US2008982A](film-flatness-patents/patents/US2008982A.md) · [Model 8 photograph and loan correspondence](https://www.wallandbinkley.com/rcb/2025/09_17_the-first-microfilm-publication-project-part-3.html#on-eugene-power) · [Binkley's equipment survey](https://pbinkley.github.io/rcb-manual/sections/12-photographic-and-projecting-apparatus.html)
-
-## Fairchild K-3B aerial camera
-
-<figure class="history-figure">
-  <img src="../images/archive-machines/fairchild-k3b.jpg" width="1015" height="742" alt="Fairchild K-3B mounted inside an aircraft, with its lens pointing down through a circular opening">
-  <figcaption>Fairchild K-3B installed for vertical photography. U.S. Army Air Corps photograph, cropped from <a href="https://upload.wikimedia.org/wikipedia/commons/d/db/Annual_report_of_the_Board_of_Regents_of_the_Smithsonian_Institution_%28IA_annualreportofbo1936smit%29.pdf#page=495">Smithsonian Report for 1936, Baisley, plate 3, fig. 2</a>.</figcaption>
-</figure>
-
-The mounted camera gives a view of the magazine above the lens. A period technical report locates the K-3B's focal plane in its detachable magazine. Fairchild's magazine patent depicts a movable vacuum plate and clearance on both sides of the film during winding. Those internal details require a photo of the open magazine or a service drawing. [US2131926A and drawings](film-flatness-patents/patents/US2131926A.md) · [Technical report](https://www.govinfo.gov/content/pkg/GOVPUB-W-84d64634bf27a6b689d89ab7f7f3904d/pdf/GOVPUB-W-84d64634bf27a6b689d89ab7f7f3904d.pdf#page=80) · [Surviving K-3B at the Smithsonian](https://avpreservation.si.edu/object/nasm_A19710955000)
 
 ## Technicolor three-strip camera
 
@@ -34,21 +67,7 @@ The mounted camera gives a view of the magazine above the lens. A period technic
   <figcaption>The close-up shows the perforated film threaded through the guides and over the toothed transport drums. Photograph from the <a href="https://www.eastman.org/technicolor/2c-three-color-camera-images">George Eastman Museum's three-color camera archive</a>.</figcaption>
 </figure>
 
-The open compartment shows the film threaded around the rollers toward the gates. The museum describes an EF-2 with this three-strip path. Technicolor's patent portfolio lists Malcolm H. Ames's **US2063016A** by number. The photograph gives a view into a built camera of the period, with the pivoting gate leaf and the spring rails in Fig. 3 still unresolved. [US2063016A and drawings](film-flatness-patents/patents/US2063016A.md) · [Museum object description](https://movingimage.org/collections/descriptions-for-gallery-objects/three-strip-technicolor-camera/) · [Patent portfolio, PDF p. 16](https://www.justice.gov/atr/page/file/1145166/dl?inline=#page=16)
-
-## Kodak Auto Gate 2000
-
-<figure class="history-figure">
-  <img src="https://cdn11.bigcommerce.com/s-a1x7hg2jgk/images/stencil/1280x1280/products/26741/370130/Kodak-PCD-35mm-Film-Scanner-from-Auto-Gate-2000-Photo-CD-Unit-As-Is_146540__43692.1786449216.jpg?c=2" width="1280" height="960" alt="Kodak Auto Gate 2000 from above, showing the rectangular scan opening and a thin belt stretched between rollers along one long edge">
-  <figcaption>Front view of the Kodak film gate. The transport belt runs along the lower edge of the opening and around the end rollers. Photograph from the <a href="https://recycledgoods.com/kodak-pcd-35mm-film-scanner-from-auto-gate-2000-photo-cd-unit-as-is/">Recycled Goods listing</a>.</figcaption>
-</figure>
-
-<figure class="history-figure">
-  <img src="https://cdn11.bigcommerce.com/s-a1x7hg2jgk/images/stencil/1280x1280/products/26741/370134/Kodak-PCD-35mm-Film-Scanner-from-Auto-Gate-2000-Photo-CD-Unit-As-Is_146544__73617.1786449217.jpg?c=2" width="1280" height="960" alt="Oblique view showing the copper-colored spring arms beside the Kodak film opening and the external timing belt near the adjustment knob">
-  <figcaption>The angled view shows where the copper-colored spring arms are fixed beside the opening. The toothed belt beside the knob is the external drive. Photograph from the <a href="https://recycledgoods.com/kodak-pcd-35mm-film-scanner-from-auto-gate-2000-photo-cd-unit-as-is/">Recycled Goods listing</a>.</figcaption>
-</figure>
-
-The photographed unit is marked **FSU936AA** on its box. The listing shows the belt along one side of the opening and the positions of the spring arms, which make it a strong match for the layout in Figs. 5–7B. The stills leave the opposite clamp's outward motion and the host scanner revision open. [Photographs of the surviving gate and box](https://recycledgoods.com/kodak-pcd-35mm-film-scanner-from-auto-gate-2000-photo-cd-unit-as-is/) · [US5028956A and drawings](film-flatness-patents/patents/US5028956A.md) · [Detailed comparison in Swedish](film-flatness-product-trace.md#auto-gate-2000-märkt-fsu936aa)
+The open compartment shows the film threaded around the rollers toward the gates. The museum describes an EF-2 with this three-strip path. Technicolor's patent portfolio includes Malcolm H. Ames's **US2063016A**, which illustrates a projection-printer gate. The camera photos document the three-strip transport. The pivoting gate leaf and spring rails in Ames's Fig. 3 remain to be identified on a machine. [US2063016A and drawings](film-flatness-patents/patents/US2063016A.md) · [Museum object description](https://movingimage.org/collections/descriptions-for-gallery-objects/three-strip-technicolor-camera/) · [Patent portfolio, PDF p. 16](https://www.justice.gov/atr/page/file/1145166/dl?inline=#page=16)
 
 ## Loose 35 mm strip feeders
 
