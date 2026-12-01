@@ -16,14 +16,16 @@ const light = unit([-.5, -.6, 1]);
 export function makeScene() {
   const faces = [];
   let transform = (point) => point;
-  const face = (part, vertices, withEdge = true) => {
+  const face = (part, vertices, withEdge = true, normals) => {
+    const origin = transform([0, 0, 0]);
     vertices = vertices.map(transform);
     const normal = unit(cross(sub(vertices[1], vertices[0]), sub(vertices[2], vertices[0])));
     const shade = .82 + .18 * Math.abs(dot(normal, light));
     const fill = palette[part];
     if (!fill) throw new Error('Unknown model material ' + part);
     faces.push({
-      vertices, fill, shade, opacity: transparent[part] ?? 1,
+      vertices, fill, shade, material: part, opacity: transparent[part] ?? 1,
+      normals: normals?.map((normal) => sub(transform(normal), origin)),
       edge: withEdge && !transparent[part] ? '#384947' : undefined,
     });
   };
@@ -66,15 +68,17 @@ export function makeScene() {
       add(at, add(scale(n, r*Math.cos(tau*i/steps)), scale(m, r*Math.sin(tau*i/steps)))));
     const f = ring(a, radius);
     const g = ring(b, radius);
+    const u = inner ? ring(a, inner) : null;
+    const w = inner ? ring(b, inner) : null;
+    const normals = f.map((point) => unit(sub(point, a)));
     if (!inner) {
-      solid(part, f, g, false);
-      return;
+      face(part, f);
+      face(part, g);
     }
-    const u = ring(a, inner);
-    const w = ring(b, inner);
     for (let i = 0; i < steps; i++) {
       const j = (i + 1) % steps;
-      face(part, [f[i], f[j], g[j], g[i]], false);
+      face(part, [f[i], f[j], g[j], g[i]], false, [normals[i], normals[j], normals[j], normals[i]]);
+      if (!inner) continue;
       face(part, [u[i], u[j], w[j], w[i]], false);
       face(part, [f[i], u[i], u[j], f[j]], false);
       face(part, [g[i], w[i], w[j], g[j]], false);

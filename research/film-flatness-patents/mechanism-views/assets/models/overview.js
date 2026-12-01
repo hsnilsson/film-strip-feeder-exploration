@@ -6,7 +6,7 @@ async function start(overview) {
   const grid = overview.querySelector('.mechanism-grid');
   const status = overview.querySelector('.overview-status');
   const toggle = form.querySelector('.overview-toggle');
-  const { speed, position, size, zoom, rotation, tilt } = form.elements;
+  const { speed, position, size, zoom, rotation, tilt, realistic } = form.elements;
   const clampZoom = (value) => Math.max(Number(zoom.min), Math.min(Number(zoom.max), value));
   const surface = document.createElement('canvas');
   let renderer = makeRenderer(surface);
@@ -23,8 +23,10 @@ async function start(overview) {
   }));
   const duration = Math.max(...[...cards.values()].map(({ playback }) => playback.duration));
   const visible = new Set();
+  const preview = new URLSearchParams(location.search);
+  realistic.checked = preview.get('materials') === 'realistic';
   let phase = 0;
-  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = preview.get('playback') !== 'paused' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastFrame;
   let request;
 
@@ -36,7 +38,7 @@ async function start(overview) {
     renderer.mesh(playback.frame(phase * playback.duration, 0), view.focus);
     renderer.draw(yaw + rotation.valueAsNumber + yawOffset,
       Math.max(-89, Math.min(89, pitch + tilt.valueAsNumber + pitchOffset)),
-      scale * clampZoom(zoom.valueAsNumber + zoomOffset) / 100, clientWidth, clientHeight);
+      scale * clampZoom(zoom.valueAsNumber + zoomOffset) / 100, clientWidth, clientHeight, realistic.checked);
     if (canvas.width !== surface.width) canvas.width = surface.width;
     if (canvas.height !== surface.height) canvas.height = surface.height;
     context.drawImage(surface, 0, 0);

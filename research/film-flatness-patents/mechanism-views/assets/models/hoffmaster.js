@@ -85,7 +85,7 @@ export function holderFaces(degrees) {
     faces.push({
       vertices: [[left, -2.94, filmZ(left)], [right, -2.94, filmZ(right)],
         [right, 2.94, filmZ(right)], [left, 2.94, filmZ(left)]],
-      fill: palette.film, opacity: .72,
+      fill: palette.film, material: 'film', opacity: .72,
     });
   }
 

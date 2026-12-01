@@ -93,6 +93,8 @@
 .model-controls .model-figure { flex-basis: 100%; }
 .model-controls input, .model-controls select { display: block; width: 100%; }
 .model-controls input { min-height: 1.9rem; margin: 0; accent-color: var(--accent); }
+.model-controls .render-mode { display: flex; flex: 0 0 auto; align-items: center; gap: .45rem; min-height: 2.4rem; }
+.model-controls .render-mode input { display: inline-block; width: auto; min-height: 0; }
 .model-controls select, .model-controls button, .model-index button, .model-playback button, .playback-view select {
   padding: .35rem .55rem;
   border: 1px solid #98ac9e;

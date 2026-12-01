@@ -9,7 +9,7 @@ async function start(viewer) {
   const preview = viewer.querySelector('.model-original img');
   const openSheet = viewer.querySelector('.model-original a');
   const openPdf = viewer.querySelector('.model-pdf');
-  const { figure, rotation, tilt, zoom } = form.elements;
+  const { figure, rotation, tilt, zoom, realistic } = form.elements;
   let renderer = makeRenderer(canvas);
   if (!renderer) return;
 
@@ -20,7 +20,8 @@ async function start(viewer) {
   const model = getModel(viewer.dataset.patent);
   let active;
   let drag;
-  const render = () => renderer.draw(rotation.valueAsNumber, tilt.valueAsNumber, zoom.valueAsNumber/100);
+  const render = () => renderer.draw(rotation.valueAsNumber, tilt.valueAsNumber, zoom.valueAsNumber/100,
+    canvas.clientWidth, canvas.clientHeight, realistic.checked);
   const setCamera = ([yaw, pitch, scale]) => {
     rotation.value = yaw;
     tilt.value = pitch;

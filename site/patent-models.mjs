@@ -6,6 +6,7 @@ import { playbackPerspectives } from '../research/film-flatness-patents/mechanis
 
 const sharedAssets = 'research/film-flatness-patents/mechanism-views/assets/';
 const filePreview = sharedAssets + 'models/file-preview.js';
+const renderMode = '<label class="render-mode"><input name="realistic" type="checkbox"> Materials</label>';
 
 const key = (page, label) => 'model-view-' + page + '-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const labelOf = (label) => label === 'drawing' ? 'Unnumbered drawing' :
@@ -152,6 +153,7 @@ export async function createPatentModels({ root, archive, directory, patents, hr
           <label>Rotation <input name="rotation" type="range" min="-180" max="180" value="33" aria-label="Horizontal rotation"></label>
           <label>Tilt <input name="tilt" type="range" min="-87" max="87" value="49"></label>
           <label>Zoom <input name="zoom" type="range" min="55" max="185" value="100"></label>
+          ${renderMode}
           <button type="button" class="model-reset">Reset view</button>
         </form>
         ${playback}
@@ -198,6 +200,7 @@ export async function createPatentModels({ root, archive, directory, patents, hr
           <label>Zoom <input name="zoom" type="range" min="60" max="320" value="100"></label>
           <label>Rotation <input name="rotation" type="range" min="-180" max="180" value="0"></label>
           <label>Tilt <input name="tilt" type="range" min="-90" max="90" value="0"></label>
+          ${renderMode}
           <button type="button" class="overview-reset">Reset</button>
         </form>
         <p class="overview-status" role="status" hidden></p>
