@@ -36,7 +36,14 @@
   border: 1px solid var(--line);
   border-radius: .35rem;
 }
-.overview-controls .overview-toggle { inline-size: 7rem; flex: 0 0 auto; white-space: nowrap; }
+.overview-controls.model-controls { justify-content: flex-start; gap: .25rem .55rem; padding: .35rem .5rem; }
+.overview-controls .overview-toggle { inline-size: 5.4rem; flex: 0 0 auto; white-space: nowrap; }
+.overview-controls.model-controls button { padding: .18rem .35rem; font-size: .8rem; }
+.overview-controls.model-controls label { font-size: .75rem; }
+.overview-controls.model-controls label:has(input[type="range"]) { flex: 0 1 4.75rem; min-inline-size: 3.75rem; }
+.overview-controls.model-controls input[type="range"] { min-height: 1.15rem; }
+.overview-controls.model-controls .render-mode { min-height: 1.7rem; gap: .25rem; }
+.overview-controls output { font-variant-numeric: tabular-nums; }
 .mechanism-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--mechanism-size, 16rem)), 1fr));

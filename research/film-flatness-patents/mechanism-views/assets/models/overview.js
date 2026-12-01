@@ -7,6 +7,11 @@ async function start(overview) {
   const status = overview.querySelector('.overview-status');
   const toggle = form.querySelector('.overview-toggle');
   const { speed, position, size, zoom, rotation, tilt, realistic } = form.elements;
+  const speedOutput = form.querySelector('output');
+  function showSpeed() {
+    speedOutput.value = speed.value + '×';
+    speed.setAttribute('aria-valuetext', speedOutput.value);
+  }
   const clampZoom = (value) => Math.max(Number(zoom.min), Math.min(Number(zoom.max), value));
   const surface = document.createElement('canvas');
   let renderer = makeRenderer(surface);
@@ -124,6 +129,7 @@ async function start(overview) {
 
   toggle.addEventListener('click', () => setPlaying(!playing));
   form.addEventListener('input', ({ target }) => {
+    if (target === speed) showSpeed();
     if (target === position) {
       setPlaying(false);
       phase = position.valueAsNumber / 100;
@@ -138,6 +144,7 @@ async function start(overview) {
   });
   form.querySelector('.overview-reset').addEventListener('click', () => {
     form.reset();
+    showSpeed();
     grid.style.removeProperty('--mechanism-size');
     size.removeAttribute('aria-valuetext');
     phase = 0;

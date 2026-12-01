@@ -194,7 +194,7 @@ export async function createPatentModels({ root, archive, directory, patents, hr
         data-model-module="${href(from, modelModulePath)}${modelVersion}">
         <form class="model-controls overview-controls" aria-label="Controls for all mechanisms" hidden>
           <button type="button" class="overview-toggle">Pause all</button>
-          <label>Speed <select name="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+          <label>Speed <output for="overview-speed">1×</output><input id="overview-speed" name="speed" type="range" min="0.25" max="4" step="0.25" value="1" aria-label="Playback speed" aria-valuetext="1×"></label>
           <label>Cycle position <input name="position" type="range" min="0" max="100" step="0.1" value="0"></label>
           <label>Card size <input name="size" type="range" min="10" max="28" value="16"></label>
           <label>Zoom <input name="zoom" type="range" min="60" max="320" value="100"></label>
