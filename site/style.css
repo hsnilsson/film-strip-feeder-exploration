@@ -101,6 +101,12 @@ main table { display: block; max-width: 100%; overflow-x: auto; border-collapse:
 td, th { border: 1px solid var(--line); padding: .55rem .75rem; text-align: left; vertical-align: top; min-width: 8rem; }
 th { background: var(--wash); }
 td ul { padding-left: 1rem; margin: 0; min-width: 14rem; }
+main table:has(.product-thumbnail) { font-size: .8125rem; line-height: 1.4; }
+table:has(.product-thumbnail) :is(td, th) { min-width: 6rem; padding: .4rem .55rem; }
+table:has(.product-thumbnail) :is(td, th):first-child { min-width: min(9.25rem, 31vw); }
+table:has(.product-thumbnail) ul { min-width: 0; }
+table:has(.product-thumbnail) li + li { margin-top: .2rem; }
+.product-thumbnail { width: min(8rem, 26vw); margin-top: .35rem; aspect-ratio: 4 / 3; object-fit: contain; object-position: left center; }
 pre { overflow-x: auto; background: var(--white); border: 1px solid var(--line); padding: .85rem; }
 pre.mermaid { padding: .6rem; text-align: center; white-space: normal; }
 pre.mermaid svg { height: auto; }
