@@ -1,6 +1,6 @@
 # Film Strip Feeder Exploration
 
-[Documentation website](https://hsnilsson.github.io/film-strip-feeder-exploration/) · [Historical film-flatness patent archive](research/film-flatness-patents/index.md)
+[Documentation website](https://hsnilsson.github.io/film-strip-feeder-exploration/) · [Historical machine photos](research/historical-machine-photos.md) · [Historical film-flatness patent archive](research/film-flatness-patents/index.md)
 
 ## Introduction
 
