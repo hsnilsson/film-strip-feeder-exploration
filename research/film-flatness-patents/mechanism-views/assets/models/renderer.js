@@ -118,10 +118,10 @@ export function makeRenderer(canvas) {
     gl.uniform1f(depthScale, .92 / depthRadius);
   }
 
-  function draw(rotation, tilt, zoom) {
+  function draw(rotation, tilt, zoom, layoutWidth = canvas.clientWidth, layoutHeight = canvas.clientHeight) {
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.max(1, Math.round(canvas.clientWidth * pixelRatio));
-    const height = Math.max(1, Math.round(canvas.clientHeight * pixelRatio));
+    const width = Math.max(1, Math.round(layoutWidth * pixelRatio));
+    const height = Math.max(1, Math.round(layoutHeight * pixelRatio));
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;

@@ -56,12 +56,14 @@ export const motions = {
     [4.95,null,null,{ margin:0,expose:0 }],
     [6.3,'7','Advance for the next frame',{ travel:1.14 }],
   ], [0,0,1.22,3.62]),
-  US432990A: m('released', [83,25,1.17], [
-    [0,'4','Detent lifted for winding',{ detent:0,spool:0 }],
-    [2.45,'4','Wind to the next exposure',{ spool:80 },'The spool turns with the detent clear of its teeth.'],
-    [4.0,'10','Engage the spool tooth',{ detent:-38 },'The detent pivots into the tooth to lock the measured position.'],
-    [5.9,'11','Release for the next advance',{ detent:0 }],
-  ], [0,0,1.22,3.95]),
+  US432990A: m('working', [-56,32,.94], [
+    [0,'4','Detent clear for winding',{ detent:0,spool:0,cam:-95,marker:0,count:0 }],
+    [2.45,'4','Wind to the next exposure',{ spool:80,cam:-18 },'The winding key advances the film and measuring roller H turns the cam wheel.'],
+    [4.0,'5','Mark the film and arrest the supply spool',{ detent:-7,cam:0,marker:1 },
+      'The cam trips the detent into the supply disk as the marking pin projects.'],
+    [5.9,'11','Release and index the counter',{ detent:0,marker:0,count:15,cam:26 },
+      'Pressing the release frees the spool and advances the exposure counter one tooth.'],
+  ], [0,.28,1.42,4.7]),
   US2357707A: m('working', [67,27,1.13], [
     [0,'3','Approach along separate paths',{ travel:-2.92 },'The outer rollers bring the two films together before the exposure opening.'],
     [2.7,'1','Press the moving film stack',{ travel:0 },'The centre pressure roller presses the layers together at the aperture.'],

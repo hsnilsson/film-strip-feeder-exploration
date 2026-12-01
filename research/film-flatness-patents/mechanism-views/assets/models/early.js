@@ -1,57 +1,8 @@
 import { figures as f, record, sheet, roller, shaft, bow, iso, plan, end, side, detail } from './geometry.js';
+import { eastmanYawmanHolder } from './eastman-yawman-holder.js';
 
 export const models = {
-  US432990A: record('Eastman and Walker roller holder', (g, state, pose) => {
-    const detailView = ['locked','released','marker','counter'].includes(state);
-    if (!detailView) {
-      g.frame('base',0,0,0,6.4,8,.65,.5);
-      g.box('support',0,0,.65,5.3,3,.35);
-      for (const y of [-3,3]) roller(g,'film',y,1.36,1.04,4.8);
-      g.ribbon('film', [[0,-3.2,2.39],[0,-2.3,1.45],[0,-1.52,1],[0,1.52,1],[0,2.32,1.45],[0,3.1,2.39]], 4.6);
-    }
-    const x = detailView ? 0 : 2.74;
-    roller(g,'support',-1.85,1.08,.43,detailView ? 3.6 : 5.55,x-(detailView ? 0 : 2.68));
-    g.cylinder('drive',[x,-2.65,1.35],[x+.22,-2.65,1.35],.81,.11,28);
-    g.cylinder('moving',[x,2.8,1.36],[x+.24,2.8,1.36],.89,.15,30);
-    for (let i=0;i<18;i++) {
-      const a = i*Math.PI/9 + (pose.spool ?? 0)*Math.PI/180;
-      const p = [x+.11,2.8+.92*Math.cos(a),1.36+.92*Math.sin(a)];
-      g.sweep('moving',[x+.11,2.8+.81*Math.cos(a),1.36+.81*Math.sin(a)],p,.16,.15);
-    }
-    const engaged = state === 'locked' || state === 'marker';
-    const y = engaged ? 1.97 : 1.87, z = engaged ? 1.54 : 2.04;
-    if (pose.detent === undefined) {
-      g.track('moving',[[x+.22,.3,1.9],[x+.22,1.48,1.82],[x+.22,y,z]],.16);
-    } else {
-      const pin = [x+.22,1.35,1.84];
-      g.around('x',pin,pose.detent,() => {
-        g.track('moving',[[x+.22,.30,1.90],pin,[x+.22,1.86,2.19]],.15);
-      });
-    }
-    g.cylinder('steel',[x-.12,1.35,1.84],[x+.48,1.35,1.84],.095);
-    g.spring('spring',[x+.22,.35,1.85],[x+.22,-.44,2.25],.105);
-    if (state === 'marker') {
-      g.sweep('spring',[x,-2.49,1.87],[x,-1.85,1.38],.10);
-      g.sweep('moving',[x,-1.85,1.1],[x,-1.85,1.58],.075);
-    }
-    if (state === 'counter') {
-      g.cylinder('steel',[x+.25,-.65,1.48],[x+.5,-.65,1.48],.53,.11);
-      g.sweep('moving',[x+.52,-.65,1.48],[x+.52,-.42,1.82],.075);
-    }
-  }, f(1, [
-    ['1','Case side with the winding and indicating parts.','working',side],
-    ['2','Back removed to show the supply, take-up and broad exposure support.','working',plan],
-    ['3','Guide rollers bring the film down onto the exposure support.','working',end],
-  ]), f(2, [
-    ['4','Side view of the released lock and marking drive.','released',side],
-    ['5','The cam trips the detent into the spool teeth.','locked',side],
-    ['6','The drive on the measuring roller acts on a movable marking pin.','marker',side],
-    ['7','Look along the marker roller to inspect the arm and projected pin.','marker',detail],
-    ['8','Counter section at the case wall.','counter',end],
-    ['9','Indicator at the end of the housing.','counter',side],
-    ['10','The spool-detent nose meets a tooth.','locked',detail],
-    ['11','The detent nose clears the spool teeth.','released',detail],
-  ])),
+  US432990A: eastmanYawmanHolder,
   US450794A: record('Jones roll-paper holder', (g, state, pose) => {
     if (state === 'marker') {
       for (const x of [-1.6,1.6]) {

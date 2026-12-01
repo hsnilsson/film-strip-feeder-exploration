@@ -1,6 +1,6 @@
-const palette = {
-  base: '#aebfba', support: '#879b96', dark: '#4b6260', moving: '#e5a24f',
-  spring: '#a38ab5', film: '#52b4a5', glass: '#8dbdd7', drive: '#c07756',
+export const palette = {
+  base: '#aebfba', support: '#879b96', dark: '#4b6260', moving: '#6488a9',
+  spring: '#a38ab5', film: '#e88a39', glass: '#8dbdd7', drive: '#626b78',
   light: '#e9c25d', air: '#7eacd3', paper: '#ede1bd', steel: '#d0d7d0',
 };
 const transparent = { film: .74, glass: .48, light: .52, air: .62 };

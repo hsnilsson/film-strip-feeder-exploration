@@ -1,8 +1,10 @@
+import { palette } from './geometry.js';
+
 const materials = {
   frame: { top: '#c4d1cc', side: '#84978f', edge: '#536962' },
   flange: { top: '#998baa', side: '#756485', edge: '#62506c' },
-  toggle: { top: '#efac5e', side: '#ca8240', edge: '#774921' },
-  pin: { top: '#fae2ac', side: '#d4a15e', edge: '#774921' },
+  toggle: { top: palette.moving, side: '#45647e', edge: '#32495c' },
+  pin: { top: palette.steel, side: '#8995a0', edge: '#4d5a66' },
 };
 
 // All geometry is illustrative. X runs across the film, Y along it, and Z up.
@@ -83,7 +85,7 @@ export function holderFaces(degrees) {
     faces.push({
       vertices: [[left, -2.94, filmZ(left)], [right, -2.94, filmZ(right)],
         [right, 2.94, filmZ(right)], [left, 2.94, filmZ(left)]],
-      fill: '#3d9a8a', opacity: .72,
+      fill: palette.film, opacity: .72,
     });
   }
 

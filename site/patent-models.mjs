@@ -5,6 +5,7 @@ import * as flatnessModels from '../research/film-flatness-patents/mechanism-vie
 import { playbackPerspectives } from '../research/film-flatness-patents/mechanism-views/assets/models/playback.js';
 
 const sharedAssets = 'research/film-flatness-patents/mechanism-views/assets/';
+const filePreview = sharedAssets + 'models/file-preview.js';
 
 const key = (page, label) => 'model-view-' + page + '-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const labelOf = (label) => label === 'drawing' ? 'Unnumbered drawing' :
@@ -25,8 +26,35 @@ export async function modelAssets(root, directories) {
   return {
     query,
     write(out) {
-      return Promise.all(files.map((file, i) => writeFile(resolve(out, file),
-        modules[i].replace(/(from\s+['"])(\.{1,2}\/[^'"\s]+\.js)(['"])/g, '$1$2' + query + '$3'))));
+      if (!files.length) return;
+      const sources = Object.fromEntries(files.map((file, i) => [file, modules[i]]));
+      const preview = `(() => {
+  const sources = ${JSON.stringify(sources)};
+  const urls = new Map();
+  const root = new URL(${JSON.stringify('../'.repeat(filePreview.split('/').length - 1))}, document.currentScript.src);
+  function moduleUrl(path) {
+    if (urls.has(path)) return urls.get(path);
+    const code = sources[path].replace(/(from\\s+['"])(\\.{1,2}\\/[^'"\\s]+\\.js)(['"])/g,
+      (match, start, target, end) => {
+        const dependency = new URL(target, new URL(path, root)).href.slice(root.href.length);
+        return start + moduleUrl(dependency) + end;
+      });
+    const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+    urls.set(path, url);
+    return url;
+  }
+  const target = document.querySelector('.patent-model, .mechanism-overview');
+  const registry = new URL(target.dataset.modelModule, document.baseURI);
+  registry.search = '';
+  target.dataset.modelModule = moduleUrl(registry.href.slice(root.href.length));
+  const entry = target.matches('.patent-model') ? 'viewer.js' : 'overview.js';
+  import(moduleUrl(${JSON.stringify(sharedAssets + 'models/')} + entry));
+})();`;
+      return Promise.all([
+        writeFile(resolve(out, filePreview), preview),
+        ...files.map((file, i) => writeFile(resolve(out, file),
+          modules[i].replace(/(from\s+['"])(\.{1,2}\/[^'"\s]+\.js)(['"])/g, '$1$2' + query + '$3'))),
+      ]);
     },
   };
 }
@@ -151,13 +179,47 @@ export async function createPatentModels({ root, archive, directory, patents, hr
     count,
     render,
     index(from) {
-      return '<ol class="mechanism-index">' + patents.map((patent) =>
-        `<li><a href="${href(from, archive + '/patents/' + patent.id + '.md')}#patent-model">${escape(patent.title)}</a> <span>${escape(patent.id)}</span></li>`).join('') + '</ol>';
+      const cards = patents.map(({ id, title }) => {
+        const detail = href(from, archive + '/patents/' + id + '.md');
+        const pdf = href(from, archive + '/sources/' + id + '.pdf');
+        return `<figure class="mechanism-card" data-patent="${escape(id)}">
+          <canvas width="320" height="240" tabindex="0" role="img" aria-label="${escape('Animated 3D model of ' + title)}" hidden></canvas>
+          <figcaption><a href="${detail}#patent-model">${escape(title)}</a>
+            <a class="mechanism-patent" href="${pdf}" aria-label="${escape('Patent PDF ' + id)}">${escape(id)}</a></figcaption>
+        </figure>`;
+      }).join('');
+      return `<section class="mechanism-overview" id="browse-by-publication-date"
+        data-model-module="${href(from, modelModulePath)}${modelVersion}">
+        <form class="model-controls overview-controls" aria-label="Controls for all mechanisms" hidden>
+          <button type="button" class="overview-toggle">Pause all</button>
+          <label>Speed <select name="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+          <label>Cycle position <input name="position" type="range" min="0" max="100" step="0.1" value="0"></label>
+          <label>Card size <input name="size" type="range" min="10" max="28" value="16"></label>
+          <label>Zoom <input name="zoom" type="range" min="60" max="320" value="100"></label>
+          <label>Rotation <input name="rotation" type="range" min="-180" max="180" value="0"></label>
+          <label>Tilt <input name="tilt" type="range" min="-90" max="90" value="0"></label>
+          <button type="button" class="overview-reset">Reset</button>
+        </form>
+        <p class="overview-status" role="status" hidden></p>
+        <noscript><p>Enable JavaScript to play the 3D models.</p></noscript>
+        <div class="mechanism-grid">${cards}</div>
+      </section>`;
     },
     resources(from, patent) {
       if (!patent && from !== directory + '/index.md') return '';
       const stylesheet = `<link rel="stylesheet" href="${href(from, sharedAssets + 'mechanisms.css')}${styleVersion}">`;
-      const script = patent ? `<script type="module" src="${href(from, sharedAssets + 'models/viewer.js')}${modelVersion}"></script>` : '';
+      const module = patent ? 'viewer.js' : 'overview.js';
+      const entry = href(from, sharedAssets + 'models/' + module) + modelVersion;
+      const localEntry = href(from, filePreview) + modelVersion;
+      const script = `<script type="module">
+        if (location.protocol === 'file:') {
+          const script = document.createElement('script');
+          script.src = ${JSON.stringify(localEntry)};
+          document.head.append(script);
+        } else {
+          import(${JSON.stringify(entry)});
+        }
+      </script>`;
       return stylesheet + script;
     },
   };
