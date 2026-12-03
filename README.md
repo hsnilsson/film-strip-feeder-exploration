@@ -1,4 +1,4 @@
-# Film Strip Feeder Exploration
+# Film Strip Feeder Exploration (Now: Brought down to only 89% AI-slop!)
 
 [Documentation website](https://hsnilsson.github.io/film-strip-feeder-exploration/) · [Historical machine photos](research/historical-machine-photos.md) · [Film-flatness patent archive](research/film-flatness-patents/index.md) · [Product evidence report](research/film-flatness-product-trace.md)
 
