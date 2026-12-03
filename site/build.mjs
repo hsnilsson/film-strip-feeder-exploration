@@ -597,24 +597,25 @@ for (const [file, output] of outputs) {
   const views = patent ? viewsForArchive?.render(file, patent) : undefined;
   let pageContent = content;
   if (views) {
-    const publication = headings.findIndex(([id]) => id === "publication");
+    const drawings = headings.findIndex(([id]) => id === "original-drawings");
+    const nextHeading = drawings < 0 ? undefined : headings[drawings + 1]?.[0];
     const sections =
       archive === flatnessArchive
         ? [["mechanism-views", "Read the mechanism"]]
         : [];
     sections.push(["patent-model", "Explore in 3D"]);
     headings.splice(
-      publication < 0 ? headings.length : publication,
+      nextHeading ? drawings + 1 : headings.length,
       0,
       ...sections,
     );
     pageContent =
-      publication < 0
-        ? content + views
-        : content.replace(
-            '<h2 id="publication">',
+      nextHeading
+        ? content.replace(
+            '<h2 id="' + escape(nextHeading) + '">',
             (heading) => views + "\n" + heading,
-          );
+          )
+        : content + views;
   }
   const evidence =
     patent && archive === flatnessArchive && flatnessEvidence.get(patent.id);

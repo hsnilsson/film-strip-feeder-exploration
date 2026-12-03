@@ -1,4 +1,4 @@
-# From patent to physical film gate
+# Actual products found - almost none.
 
 This survey follows all 47 entries in the [film-flatness patent archive](film-flatness-patents/index.md), from early roll-film holders to digital scanners. Each patent links to its original drawings and description. The [film gate case studies](historical-machine-photos.md#film-gate-case-studies) pair machine photos with patent drawings.
 

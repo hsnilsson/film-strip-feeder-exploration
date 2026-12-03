@@ -1,5 +1,6 @@
 import { makeRenderer } from './renderer.js';
 import { playbackPerspectives } from './playback.js';
+import { setupFullscreen } from './fullscreen.js';
 
 async function start(overview) {
   const form = overview.querySelector('form');
@@ -94,6 +95,7 @@ async function start(overview) {
     for (const { target } of entries) if (visible.has(target)) draw(target);
   });
   for (const [canvas, card] of cards) {
+    setupFullscreen(canvas.parentElement);
     let drag;
     canvas.addEventListener('pointerdown', (event) => {
       if (!event.isPrimary || event.button !== 0) return;

@@ -1,5 +1,6 @@
 import { makeRenderer } from './renderer.js';
 import { setupPlayback } from './playback.js';
+import { setupFullscreen } from './fullscreen.js';
 
 async function start(viewer) {
   const canvas = viewer.querySelector('canvas');
@@ -18,6 +19,7 @@ async function start(viewer) {
   if (!source) module.search = new URL(import.meta.url).search;
   const { getModel } = await import(module);
   const model = getModel(viewer.dataset.patent);
+  setupFullscreen(canvas.parentElement);
   let active;
   let drag;
   const render = () => renderer.draw(rotation.valueAsNumber, tilt.valueAsNumber, zoom.valueAsNumber/100,

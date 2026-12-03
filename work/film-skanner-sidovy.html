@@ -1,0 +1,355 @@
+<div id="film-skanner-sidovy">
+  <style>
+    #film-skanner-sidovy {
+      --structure: color-mix(in srgb, var(--foreground) 58%, var(--background));
+      --quiet: color-mix(in srgb, var(--foreground) 22%, var(--background));
+      --face: color-mix(in srgb, var(--foreground) 6%, var(--background));
+      --film: var(--orange);
+      --belt: var(--green);
+      --gate: var(--blue);
+      display: grid;
+      gap: calc(var(--font-size-base) * 1.15);
+      color: var(--foreground);
+      container-type: inline-size;
+    }
+    #film-skanner-sidovy figure { min-width: 0; margin: 0; }
+    #film-skanner-sidovy h2, #film-skanner-sidovy p { margin: 0; }
+    #film-skanner-sidovy .heading { display: grid; gap: calc(var(--font-size-base) * .35); }
+    #film-skanner-sidovy .overview,
+    #film-skanner-sidovy .steps-section,
+    #film-skanner-sidovy .section-view { display: grid; gap: calc(var(--font-size-base) * .55); }
+    #film-skanner-sidovy svg { display: block; width: 100%; height: auto; overflow: visible; }
+    #film-skanner-sidovy svg text { fill: var(--foreground); font-size: calc(var(--label-size) * 1px); font-family: inherit; }
+    #film-skanner-sidovy .part,
+    #film-skanner-sidovy .line,
+    #film-skanner-sidovy .detail-line,
+    #film-skanner-sidovy .leader,
+    #film-skanner-sidovy .film,
+    #film-skanner-sidovy .belt,
+    #film-skanner-sidovy .gate,
+    #film-skanner-sidovy .gate-line,
+    #film-skanner-sidovy .motion,
+    #film-skanner-sidovy .lamp,
+    #film-skanner-sidovy .beam,
+    #film-skanner-sidovy .zoom,
+    #film-skanner-sidovy .ghost {
+      vector-effect: non-scaling-stroke;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #film-skanner-sidovy .part { fill: var(--face); stroke: var(--structure); stroke-width: 1.15; }
+    #film-skanner-sidovy .line { fill: none; stroke: var(--structure); stroke-width: 1.2; }
+    #film-skanner-sidovy .detail-line { fill: none; stroke: var(--quiet); stroke-width: 1; }
+    #film-skanner-sidovy .leader { fill: none; stroke: var(--structure); stroke-width: 1; }
+    #film-skanner-sidovy .film { fill: none; stroke: var(--film); stroke-width: 3; }
+    #film-skanner-sidovy .belt { fill: color-mix(in srgb, var(--belt) 13%, var(--background)); stroke: var(--belt); stroke-width: 1.6; }
+    #film-skanner-sidovy .gate { fill: color-mix(in srgb, var(--gate) 13%, var(--background)); stroke: var(--gate); stroke-width: 1.45; }
+    #film-skanner-sidovy .gate-line { fill: none; stroke: var(--gate); stroke-width: 1.3; }
+    #film-skanner-sidovy .motion { fill: none; stroke: var(--structure); stroke-width: 1.25; }
+    #film-skanner-sidovy .lamp { fill: color-mix(in srgb, var(--yellow) 24%, var(--background)); stroke: var(--structure); stroke-width: 1; }
+    #film-skanner-sidovy .beam { fill: color-mix(in srgb, var(--yellow) 10%, transparent); stroke: var(--quiet); stroke-width: 1; }
+    #film-skanner-sidovy .zoom { fill: none; stroke: var(--gate); stroke-width: 1; stroke-dasharray: 4 4; }
+    #film-skanner-sidovy .ghost { fill: none; stroke: var(--structure); stroke-width: 1; stroke-dasharray: 3 4; }
+    #film-skanner-sidovy .muted { color: var(--muted-foreground); }
+    #film-skanner-sidovy .mobile-labels {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(var(--font-size-base) * .4) calc(var(--font-size-base) * .5);
+    }
+    #film-skanner-sidovy .mobile-labels strong { display: block; font-weight: 500; }
+    #film-skanner-sidovy .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--font-size-base) * .35) calc(var(--font-size-base) * 1.05);
+    }
+    #film-skanner-sidovy .legend span { display: inline-flex; align-items: center; gap: calc(var(--font-size-base) * .34); }
+    #film-skanner-sidovy .legend i { width: 17px; height: 7px; color: var(--structure); }
+    #film-skanner-sidovy .legend .film-key { height: 0; border-top: 3px solid var(--film); }
+    #film-skanner-sidovy .legend .belt-key { border: 1px solid var(--belt); border-radius: 4px; background: color-mix(in srgb, var(--belt) 13%, transparent); }
+    #film-skanner-sidovy .legend .gate-key { border: 1px solid var(--gate); background: color-mix(in srgb, var(--gate) 13%, transparent); }
+    #film-skanner-sidovy .steps {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr);
+      align-items: start;
+    }
+    #film-skanner-sidovy .steps figure { display: grid; gap: calc(var(--font-size-base) * .34); }
+    #film-skanner-sidovy .steps figcaption { display: grid; gap: calc(var(--font-size-base) * .24); }
+    #film-skanner-sidovy .steps strong { font-weight: 500; }
+    #film-skanner-sidovy .steps .connector { height: 20px; margin-top: 38%; }
+    #film-skanner-sidovy .steps .down { display: none; }
+    #film-skanner-sidovy .section-view { border-top: 1px solid var(--quiet); padding-top: calc(var(--font-size-base) * .8); }
+    #film-skanner-sidovy .section-view .section-drawing { width: min(100%, 590px); margin-inline: auto; }
+    #film-skanner-sidovy .roll {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(160px, .7fr);
+      gap: calc(var(--font-size-base) * .9);
+      align-items: center;
+      border-top: 1px solid var(--quiet);
+      padding-top: calc(var(--font-size-base) * .65);
+    }
+    #film-skanner-sidovy .roll figcaption { display: grid; gap: calc(var(--font-size-base) * .3); }
+    @container (max-width: 580px) {
+      #film-skanner-sidovy .wide-label { display: none; }
+      #film-skanner-sidovy .mobile-labels { display: grid; }
+      #film-skanner-sidovy .steps { grid-template-columns: minmax(0, 1fr); }
+      #film-skanner-sidovy .steps figure { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: calc(var(--font-size-base) * .65); }
+      #film-skanner-sidovy .steps .connector { width: 20px; height: 22px; margin: 0 0 0 21%; }
+      #film-skanner-sidovy .steps .down { display: inline; }
+      #film-skanner-sidovy .steps .across { display: none; }
+      #film-skanner-sidovy .roll { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+    }
+  </style>
+
+  <section class="overview" aria-labelledby="film-overview-heading">
+    <div class="heading">
+      <h2 id="film-overview-heading">35 mm-skannern från sidan</h2>
+      <p class="text-small muted">Principskiss · matning från vänster till höger</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 700 237" data-size="700 237" role="img" aria-labelledby="film-overview-title film-overview-desc">
+        <title id="film-overview-title">Hela skannern i genomskärning från sidan</title>
+        <desc id="film-overview-desc">En fjäder håller stapeln uppe till vänster. Vakuumarmens sugkopp lyfter översta rutan och svänger åt höger till inmatningsnypet. Kantremmar löper genom filmporten. Makrokameran sitter ovanför porten och en diffus LED under den. Filmen lämnar remmarna åt höger och leds till utloppsbrickan. Efter inmatningen sitter en dubbelmatningsgivare och vid utloppet en utgångsgivare.</desc>
+        <g class="drawing">
+          <path class="line" d="M17 211H682M38 211v8h41v-8m523 0v8h41v-8"/>
+          <path class="part" d="M23 130v55h111v-41h-7v33H30v-47Z"/>
+          <path class="part" d="M35 149h85v6H35Z"/>
+          <path class="line" d="M74 177v-4l-8-3 16-4-16-4 8-4v-3"/>
+          <path class="detail-line" d="M38 141h82m-82 3h82m-82 3h82"/>
+          <path class="line" d="M38 138q26-7 54-3l29 2"/>
+          <path class="line" d="M123 183v-31"/>
+
+          <path class="part" d="M123 66l8-5 40 28-5 8Z"/>
+          <path class="part" d="M120 59h18v12h-18Z"/>
+          <circle class="part" cx="128" cy="65" r="6"/>
+          <circle class="part" cx="169" cy="93" r="5"/>
+          <path class="line" d="M165 95v12h8"/>
+          <path class="part" d="M165 106h11l5 8h-20Z"/>
+          <path class="ghost" d="M128 65l-45 33v24m0-16c11-18 25-24 39-21"/>
+          <path class="motion" d="M145 83q20-14 40 2m-7-1 7 1-3-7"/>
+
+          <path class="zoom" d="M133 102h352v78H133Z"/>
+          <path class="beam" d="M351 72h45l38 113H318Z"/>
+          <path class="part" d="M329 19h12l7-7h29l8 7h30v30h-86Z"/>
+          <path class="line" d="M343 25h23m29 0h9m-64 17h66"/>
+          <path class="part" d="M348 49h51l-4 30h-43Z"/>
+          <path class="line" d="M351 67h45m-46-8h47"/>
+          <path class="part" d="M329 185h90v16h-90Z"/>
+          <path class="lamp" d="M335 183h78v5h-78Z"/>
+          <path class="detail-line" d="M339 194h70"/>
+
+          <rect class="belt" x="195" y="115" width="379" height="27" rx="13.5"/>
+          <circle class="part" cx="208.5" cy="128.5" r="8.5"/>
+          <circle class="part" cx="560.5" cy="128.5" r="8.5"/>
+          <path class="detail-line" d="M208.5 124v9m-4.5-4.5h9m347.5-4.5v9m-4.5-4.5h9"/>
+          <path class="part" d="M203 87h11v9h-11Z m133-1h11v9h-11Z m63 0h11v9h-11Z m136-8h11v9h-11Z"/>
+          <circle class="part" cx="208.5" cy="105" r="8"/>
+          <circle class="part" cx="341.5" cy="107" r="6"/>
+          <circle class="part" cx="404.5" cy="107" r="6"/>
+          <circle class="part" cx="540.5" cy="105" r="8"/>
+          <rect class="gate" x="322" y="98" width="103" height="8" rx="2"/>
+          <path class="gate-line" d="M327 113h93"/>
+          <path class="film" d="M165 114h66"/>
+          <path class="motion" d="M257 124h37m-6-4 6 4-6 4"/>
+          <path class="part" d="M257 95h15v9h-15Z m0 30h15v9h-15Z"/>
+          <path class="detail-line" d="M264.5 105v18m313.5-18v27"/>
+          <path class="part" d="M571 96h14v8h-14Z m0 37h14v8h-14Z"/>
+
+          <path class="part" d="M543 158h35v28h-35Z"/>
+          <rect class="line" x="555.5" y="128.5" width="10" height="44" rx="5"/>
+          <circle class="part" cx="560.5" cy="172.5" r="6"/>
+          <path class="line" d="M548 186v4h25v-4"/>
+
+          <path class="part" d="M571 120q17 4 27 24l16 31h58v-9h7v17h-69l-20-36q-9-16-19-20Z"/>
+          <path class="detail-line" d="M617 169l32 4m-29-7 32 4"/>
+          <path class="motion" d="M592 113q13 10 20 24m-8-4 8 4 1-8"/>
+
+          <g class="wide-label">
+            <path class="leader" d="M67 127V109H31M129 57V32h39M416 30h25M427 100l30-37h35M265 135l-34 46M584 100l14-42h26M652 185v10h19M419 192h49M560 190v7"/>
+            <text x="24" y="104">Magasin</text>
+            <text x="171" y="36">Vakuumarm</text>
+            <text x="445" y="34">Kamera och makro</text>
+            <text x="496" y="66">Filmport</text>
+            <text x="231" y="194" text-anchor="middle">Dubbelmatningsgivare</text>
+            <text x="696" y="62" text-anchor="end">Utgångsgivare</text>
+            <text x="560" y="207" text-anchor="middle">Remmotor</text>
+            <text x="678" y="207" text-anchor="end">Utloppsbricka</text>
+            <text x="472" y="196">Diffus LED</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption class="mobile-labels text-small muted">
+        <span><strong>Inmatning</strong>Magasin och vakuumarm</span>
+        <span><strong>Filmport</strong>Kamera ovanför, LED under</span>
+        <span><strong>Utmatning</strong>Givare och bricka</span>
+      </figcaption>
+    </figure>
+    <p class="legend text-small">
+      <span><i class="film-key"></i> Lös enkelruta</span>
+      <span><i class="belt-key"></i> Kantrem</span>
+      <span><i class="gate-key"></i> Klämlist och mothåll</span>
+    </p>
+  </section>
+
+  <section class="steps-section" aria-labelledby="film-steps-heading">
+    <div class="heading">
+      <h2 id="film-steps-heading">Närbild från vakuumarm till filmport</h2>
+      <p class="text-small muted">Det streckade området sett från samma sida</p>
+    </div>
+    <div class="steps">
+      <figure>
+        <svg viewBox="0 0 222 100" data-size="222 100" role="img" aria-label="Sugkoppen sitter kvar på enkelrutans bakre del samtidigt som främre delen ligger mellan första tryckrullen och kantremmen.">
+          <g class="drawing">
+            <path class="part" d="M16 20h15l43 17-3 7-44-13H16Z"/>
+            <circle class="part" cx="24" cy="25" r="5"/>
+            <path class="line" d="M71 42v14"/>
+            <path class="part" d="M65 55h12l7 10H59Z"/>
+            <rect class="belt" x="114" y="67" width="105" height="23" rx="11.5"/>
+            <circle class="part" cx="125.5" cy="78.5" r="7"/>
+            <path class="part" d="M120 34h11v11h-11Z"/>
+            <circle class="part" cx="125.5" cy="54.5" r="10.5"/>
+            <path class="film" d="M51 66h103"/>
+            <path class="motion" d="M159 56h30m-7-4 7 4-7 4"/>
+            <path class="detail-line" d="M4 86h97m-97 5h97m-97 5h97"/>
+          </g>
+        </svg>
+        <figcaption>
+          <strong>Första nypet tar över</strong>
+          <span class="text-small muted">Framkanten är i grepp medan sugkoppen fortfarande håller.</span>
+        </figcaption>
+      </figure>
+
+      <svg class="connector" aria-hidden="true">
+        <path class="motion across" d="M2 10h19m-6-4 6 4-6 4"/>
+        <path class="motion down" d="M10 2v17m-4-6 4 6 4-6"/>
+      </svg>
+
+      <figure>
+        <svg viewBox="0 0 222 100" data-size="222 100" role="img" aria-label="Sugkoppen är borta, porten står öppen och enkelrutan transporteras på kantremmen mot den optiska axeln.">
+          <g class="drawing">
+            <path class="detail-line" d="M145 36v60" stroke-dasharray="3 4"/>
+            <path class="part" d="M122 8h46l-4 29h-38Z"/>
+            <path class="line" d="M125 27h40"/>
+            <path class="beam" d="M126 37h38l26 57H100Z"/>
+            <path class="part" d="M105 94h80v4h-80Z"/>
+            <rect class="belt" x="3" y="67" width="216" height="23" rx="11.5"/>
+            <circle class="part" cx="14.5" cy="78.5" r="7"/>
+            <circle class="part" cx="207.5" cy="78.5" r="7"/>
+            <path class="part" d="M13 34h11v11H13Z m80 0h11v11H93Z m96 0h11v11h-11Z"/>
+            <circle class="part" cx="18.5" cy="54.5" r="10.5"/>
+            <circle class="part" cx="98.5" cy="54.5" r="10.5"/>
+            <circle class="part" cx="194.5" cy="54.5" r="10.5"/>
+            <rect class="gate" x="89" y="44" width="113" height="7" rx="2"/>
+            <path class="gate-line" d="M90 69h110"/>
+            <path class="film" d="M43 66h103"/>
+            <path class="motion" d="M151 58h25m-6-4 6 4-6 4"/>
+          </g>
+        </svg>
+        <figcaption>
+          <strong>Remmarna positionerar</strong>
+          <span class="text-small muted">Rutan förs in under kameran med porten öppen.</span>
+        </figcaption>
+      </figure>
+
+      <svg class="connector" aria-hidden="true">
+        <path class="motion across" d="M2 10h19m-6-4 6 4-6 4"/>
+        <path class="motion down" d="M10 2v17m-4-6 4 6 4-6"/>
+      </svg>
+
+      <figure>
+        <svg viewBox="0 0 222 100" data-size="222 100" role="img" aria-label="Rutan står centrerad med båda klippändarna fria. Klämlisten kommer ned längs kanten, och tryckrullarna vid bildporten har lyfts.">
+          <g class="drawing">
+            <path class="part" d="M122 8h46l-4 29h-38Z"/>
+            <path class="line" d="M125 27h40"/>
+            <path class="beam" d="M126 37h38l26 57H100Z"/>
+            <path class="detail-line" d="M145 38v56" stroke-dasharray="3 4"/>
+            <path class="lamp" d="M105 94h80v4h-80Z"/>
+            <rect class="belt" x="3" y="67" width="216" height="23" rx="11.5"/>
+            <circle class="part" cx="14.5" cy="78.5" r="7"/>
+            <circle class="part" cx="207.5" cy="78.5" r="7"/>
+            <path class="part" d="M13 34h11v11H13Z m80-8h11v11H93Z m96 0h11v11h-11Z"/>
+            <circle class="part" cx="18.5" cy="54.5" r="10.5"/>
+            <circle class="part" cx="98.5" cy="46.5" r="10.5"/>
+            <circle class="part" cx="194.5" cy="46.5" r="10.5"/>
+            <rect class="gate" x="89" y="59" width="113" height="6" rx="2"/>
+            <path class="gate-line" d="M90 69h110"/>
+            <path class="film" d="M93.5 66h103"/>
+            <path class="gate-line" d="M117 47v9m-3-4 3 4 3-4m53-5v9m-3-4 3 4 3-4"/>
+          </g>
+        </svg>
+        <figcaption>
+          <strong>Porten håller rutan</strong>
+          <span class="text-small muted">Listerna stängs. Därefter lyfts tryckrullarna vid porten.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section-view" aria-labelledby="film-section-heading">
+    <h2 id="film-section-heading">Tvärsnitt genom den stängda porten</h2>
+    <figure>
+      <svg class="section-drawing" viewBox="0 0 530 136" data-size="530 136" role="img" aria-labelledby="film-section-title film-section-desc">
+        <title id="film-section-title">Klämlisterna griper på var sida om bildytan</title>
+        <desc id="film-section-desc">Vänster klämlist och mothåll sitter fast. Höger klämlist och mothåll flyttas utåt efter gripning för att spänna upp filmen. Remmarna ligger utanför klämgreppen och tryckrullarna är upplyfta. Ljus går rakt upp genom den fria bildytan mellan listerna.</desc>
+        <g class="drawing">
+          <path class="beam" d="M192 120h146L310 91h-90Z"/>
+          <path class="lamp" d="M188 120h154v6H188Z"/>
+          <path class="motion" d="M265 113V95m-4 5 4-5 4 5"/>
+          <rect class="belt" x="102" y="86" width="44" height="12" rx="4"/>
+          <rect class="belt" x="384" y="86" width="44" height="12" rx="4"/>
+          <rect class="part" x="100" y="58" width="44" height="14" rx="5"/>
+          <rect class="part" x="386" y="58" width="44" height="14" rx="5"/>
+          <path class="line" d="M122 58V42m286 16V42"/>
+          <rect class="gate" x="148" y="62" width="46" height="20" rx="2"/>
+          <rect class="gate" x="148" y="86" width="46" height="16" rx="2"/>
+          <rect class="gate" x="336" y="62" width="46" height="20" rx="2"/>
+          <rect class="gate" x="336" y="86" width="46" height="16" rx="2"/>
+          <path class="film" d="M97 84h336"/>
+          <path class="gate-line" d="M148 110h46m142 0h46m-19 0h30m-6-4 6 4-6 4"/>
+          <path class="detail-line" d="M198 77v-6h134v6"/>
+          <path class="leader" d="M171 62V30h-35m223 32V30h35"/>
+          <text x="127" y="23" text-anchor="middle">Fast klämlist</text>
+          <text x="403" y="23" text-anchor="middle">Rörlig klämlist</text>
+          <text x="265" y="62" text-anchor="middle">Fri bildyta</text>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <figure class="roll" aria-labelledby="film-roll-heading">
+    <svg viewBox="0 0 355 66" data-size="355 66" role="img" aria-label="Avspolare, slackögla, gemensam port med kantremmar, slackögla och upptagningsspole.">
+      <g class="drawing">
+        <circle class="part" cx="30" cy="29" r="21"/>
+        <circle class="part" cx="30" cy="29" r="13"/>
+        <circle class="part" cx="30" cy="29" r="4"/>
+        <circle class="part" cx="325" cy="29" r="21"/>
+        <circle class="part" cx="325" cy="29" r="13"/>
+        <circle class="part" cx="325" cy="29" r="4"/>
+        <rect class="belt" x="114" y="27" width="127" height="11" rx="5.5"/>
+        <rect class="gate" x="156" y="13" width="43" height="9" rx="2"/>
+        <path class="film" d="M49 22c19 4 4 35 33 35 22 0 12-32 31-32h129c19 0 6 32 29 32 28 0 14-31 34-35"/>
+      </g>
+    </svg>
+    <figcaption>
+      <h2 id="film-roll-heading">Oklippt film</h2>
+      <p class="text-small muted">En spole i vardera änden och slacköglor runt samma filmport.</p>
+    </figcaption>
+  </figure>
+
+  <script>
+    (() => {
+      const root = document.getElementById("film-skanner-sidovy");
+      const resize = new ResizeObserver((entries) => {
+        for (const { target, contentRect } of entries) {
+          const [designWidth, designHeight] = target.dataset.size.split(" ").map(Number);
+          const width = contentRect.width;
+          if (width === 0) continue;
+          const scale = width / designWidth;
+          target.setAttribute("viewBox", `0 0 ${width} ${designHeight * scale}`);
+          target.querySelector(".drawing").setAttribute("transform", `scale(${scale})`);
+          target.style.setProperty("--label-size", String(12.5 / scale));
+        }
+      });
+      root.querySelectorAll("svg[data-size]").forEach((drawing) => resize.observe(drawing));
+    })();
+  </script>
+</div>

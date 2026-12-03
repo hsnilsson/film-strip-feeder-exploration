@@ -7,6 +7,7 @@ import { playbackPerspectives } from '../research/film-flatness-patents/mechanis
 const sharedAssets = 'research/film-flatness-patents/mechanism-views/assets/';
 const filePreview = sharedAssets + 'models/file-preview.js';
 const renderMode = '<label class="render-mode"><input name="realistic" type="checkbox"> Materials</label>';
+const fullscreenButton = '<button type="button" class="model-fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>⛶</button>';
 
 const key = (page, label) => 'model-view-' + page + '-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const labelOf = (label) => label === 'drawing' ? 'Unnumbered drawing' :
@@ -159,7 +160,10 @@ export async function createPatentModels({ root, archive, directory, patents, hr
         ${playback}
         <div class="model-display">
           <div class="model-render">
-            <canvas width="800" height="600" role="img" aria-describedby="model-state"></canvas>
+            <div class="model-viewport">
+              <canvas width="800" height="600" role="img" aria-describedby="model-state"></canvas>
+              ${fullscreenButton}
+            </div>
             <p id="model-state" class="model-state" role="status">${escape(first.caption)}</p>
             <p class="model-help">Drag to rotate. Scroll over the model to zoom.</p>
             <ul class="model-colors" aria-label="Model colours">
@@ -185,7 +189,10 @@ export async function createPatentModels({ root, archive, directory, patents, hr
         const detail = href(from, archive + '/patents/' + id + '.md');
         const pdf = href(from, archive + '/sources/' + id + '.pdf');
         return `<figure class="mechanism-card" data-patent="${escape(id)}">
-          <canvas width="320" height="240" tabindex="0" role="img" aria-label="${escape('Animated 3D model of ' + title)}" hidden></canvas>
+          <div class="model-viewport">
+            <canvas width="320" height="240" tabindex="0" role="img" aria-label="${escape('Animated 3D model of ' + title)}" hidden></canvas>
+            ${fullscreenButton}
+          </div>
           <figcaption><a href="${detail}#patent-model">${escape(title)}</a>
             <a class="mechanism-patent" href="${pdf}" aria-label="${escape('Patent PDF ' + id)}">${escape(id)}</a></figcaption>
         </figure>`;
@@ -194,7 +201,7 @@ export async function createPatentModels({ root, archive, directory, patents, hr
         data-model-module="${href(from, modelModulePath)}${modelVersion}">
         <form class="model-controls overview-controls" aria-label="Controls for all mechanisms" hidden>
           <button type="button" class="overview-toggle">Pause all</button>
-          <label>Speed <output for="overview-speed">1×</output><input id="overview-speed" name="speed" type="range" min="0.25" max="4" step="0.25" value="1" aria-label="Playback speed" aria-valuetext="1×"></label>
+          <label for="overview-speed">Speed <output for="overview-speed" aria-hidden="true">1×</output><input id="overview-speed" name="speed" type="range" min="0.25" max="8" step="0.25" value="1" aria-label="Playback speed" aria-valuetext="1×"></label>
           <label>Cycle position <input name="position" type="range" min="0" max="100" step="0.1" value="0"></label>
           <label>Card size <input name="size" type="range" min="10" max="28" value="16"></label>
           <label>Zoom <input name="zoom" type="range" min="60" max="320" value="100"></label>
