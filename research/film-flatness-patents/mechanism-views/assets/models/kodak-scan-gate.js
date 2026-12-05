@@ -1,5 +1,6 @@
 import { end, figures, record } from './geometry.js';
 import { mechanism } from './sequences.js';
+import { clampForces } from './clamp-forces.js';
 
 const signs = [-1, 1];
 const camX = -.76;
@@ -75,7 +76,12 @@ function platen(g, front, retainingHardware) {
   const depth = 6.80;
   const sideWidth = width / 2 - apertureX;
   for (const sign of signs) {
-    g.box('base', sign * (apertureX + sideWidth / 2), 0, platenZ, sideWidth, depth, .28);
+    if (sign<0 && retainingHardware) {
+      const shoulder=.35;
+      g.box('base',sign*(apertureX+(sideWidth-shoulder)/2),0,platenZ,sideWidth-shoulder,depth,.28);
+      for (const [a,b] of [[-3.40,-2.16],[-1.66,1.66],[2.16,3.40]])
+        g.box('base',sign*(width/2-shoulder/2),(a+b)/2,platenZ,shoulder,b-a,.28);
+    } else g.box('base', sign * (apertureX + sideWidth / 2), 0, platenZ, sideWidth, depth, .28);
     if (sign < 0 || front) {
       g.box('base', 0, sign * (depth / 2 + apertureY) / 2, platenZ, 2 * apertureX, depth / 2 - apertureY, .28);
     }
@@ -83,11 +89,14 @@ function platen(g, front, retainingHardware) {
   if (!retainingHardware) return;
   // The two sprung retainers and the opposite quick-release knob sit above the removable platen.
   for (const y of [-1.91, 1.91]) {
-    g.cylinder('steel', [-2.85,y,platenTop], [-2.85,y,platenTop+.50], .085);
-    g.spring('spring', [-2.85,y,platenTop+.07], [-2.85,y,platenTop+.40], .15, .045, 3);
-    g.cylinder('support', [-2.85,y,platenTop+.44], [-2.85,y,platenTop+.56], .24);
+    g.cylinder('steel', [-3.27,y,platenZ-.12], [-3.27,y,platenTop+.50], .085);
+    g.spring('spring', [-3.27,y,platenTop+.07], [-3.27,y,platenTop+.40], .15, .045, 3);
+    g.cylinder('support', [-3.27,y,platenTop+.44], [-3.27,y,platenTop+.56], .24);
+    g.box('steel',-3.16,y,platenTop+.012,.53,.29,.066);
   }
   g.box('support', 3.34,0,platenTop-.015,1.23,.57,.10);
+  g.track('spring',[[3.82,0,platenTop+.122],[3.57,0,platenTop+.175],
+    [3.18,0,platenTop+.13],[2.77,0,platenTop+.057]],.266,.057);
   g.cylinder('steel', [2.99,0,platenTop], [2.99,0,platenTop+.20], .10);
   g.cylinder('dark', [2.99,0,platenTop+.18], [2.99,0,platenTop+.45], .30);
 }
@@ -102,6 +111,10 @@ function housing(g, full) {
     g.box('base', 0,-3.38,.48,6.64,.39,platenZ-.48);
     // The inlet remains open across the strip immediately below the platen (16).
     g.box('base', 0,3.38,.48,6.64,.39,1.38);
+    for (const y of [-3.41,3.41]) {
+      for (const [x,z,r] of [[rockerX,rockerZ,.225],[camX,axleZ,.173]])
+        g.cylinder('steel',[x,y-.14,z],[x,y+.14,z],r,.107);
+    }
   }
 }
 
@@ -146,7 +159,10 @@ function longArms(g, clamp, section) {
         // Offset the two eyes along the pin to make their shared axis readable.
         const eyeY = y + sign * .092;
         g.sweep('moving', [0,eyeY,z], [x,y,z+.075], .163,.215);
-        g.cylinder('moving', [0,eyeY-.077,z], [0,eyeY+.077,z], .139,.094,14);
+        g.cylinder('moving', [0,eyeY-.077,z], [0,eyeY+.077,z], .139,.094,16);
+        const stop = [[sign*.106,z+.124],[sign*.52,z+.119],[sign*.52,z-.103],
+          [sign*.205,z-.112],[sign*.121,z-.031]];
+        g.solid('moving',stop.map(([x,z])=>[x,eyeY-.109,z]),stop.map(([x,z])=>[x,eyeY+.109,z]));
       }
     });
   }
@@ -293,47 +309,14 @@ function film(g, clamp, feed, scan, lit, section) {
   }
 }
 
-function arrow(g, from, to) {
-  const point = (t) => from.map((start,i) => start + (to[i]-start)*t);
-  const neck = point(.73);
-  g.cylinder('drive',from,neck,.026,0,10);
-  const vector = to.map((value,i) => value - from[i]);
-  const length = Math.hypot(...vector);
-  const [x,y,z] = vector.map((value) => value/length);
-  const transverse = Math.abs(z) > .99 ? [0,1,0] : [-y/Math.hypot(x,y),x/Math.hypot(x,y),0];
-  const normal = [y*transverse[2]-z*transverse[1],z*transverse[0]-x*transverse[2],x*transverse[1]-y*transverse[0]];
-  const edge = Array.from({ length: 8 }, (_, i) => {
-    const a = i * Math.PI/4;
-    return neck.map((value,j) => value + .105*(transverse[j]*Math.cos(a)+normal[j]*Math.sin(a)));
-  });
-  g.face('drive',edge,false);
-  edge.forEach((p,i) => g.face('drive',[p,edge[(i+1)%edge.length],to],false));
-}
-
-function forceDiagram(g, state) {
-  const pressOnly = state === 'prior-press';
-  const oneSide = state === 'prior-single';
-  const bow = pressOnly ? .24 : 0;
-  g.frame('base',0,0,platenZ-.28,6.38,6.28,.28,3.19-apertureX,3.14-apertureY);
-  for (const s of signs) {
-    for (const y of [-1.94,-.65,.65,1.94]) {
-      arrow(g,[s*2.13,y,platenZ+.72],[s*2.13,y,platenZ+.05]);
-      if (!pressOnly && (!oneSide || s > 0)) {
-        arrow(g,[s*2.17,y,platenZ+.12],[s*2.91,y,platenZ+.12]);
-      }
-    }
-    if (oneSide) continue;
-    for (const x of [-1.2,0,1.2]) {
-      arrow(g,[x,s*endBarY,platenZ+.72],[x,s*endBarY,platenZ+.05]);
-      if (state === 'prior-four') arrow(g,[x,s*endBarY,platenZ+.12],[x,s*3.41,platenZ+.12]);
-    }
-  }
-  const steps = Array.from({ length: 13 }, (_, i) => 2.48 * (i / 6 - 1));
-  for (let i = 1; i < steps.length; i++) {
-    const point = (x,y) => [x,y,platenZ+.019-bow*Math.max(0,1-(x/apertureX)**2)];
-    const a = steps[i-1], b = steps[i];
-    g.face('film', [point(a,-3.5),point(b,-3.5),point(b,3.5),point(a,3.5)], false);
-  }
+function forceDiagram(g,state) {
+  const mode={
+    'prior-press':'press',
+    'prior-single':'one-side',
+    'prior-four':'four',
+    forces:'upward',
+  };
+  return clampForces(g,mode[state],{plane:platenZ,halfWidth:apertureX,halfLength:apertureY});
 }
 
 function gate(g, state, pose) {
@@ -374,11 +357,11 @@ export const scanGate = record('Kodak upward-lifting film clamp', gate,
     ['6','Prior art. A sloping contact resolves the force into downward pressure and outward tension.','prior-four',end],
     ['7','The load diagram shows outward force at the long edges (F2) and normal pressure at the ends (F1). In the assembled gate the contacts press upward.','forces',forceCamera],
   ]),
-  figures(16,[['8','The assembled gate. Film enters slot 16 beneath the removable platen 20. Motor 31 drives pulley 32 through belt 34.','assembly',assemblyCamera]]),
+  figures(16,[['8','The notched platen seats under two sprung retainers and the quick-release knob. Film enters slot 16 below it.','assembly',assemblyCamera]]),
   figures(17,[['9','With the stationary frame removed, the paired eccentrics 56 and lifting arms 52 are visible below carrier 60.','drive',driveCamera]]),
   figures(18,[['10','Section A–A. The eccentric lifts a rocker under the carrier, which slides on posts guided by the stationary frame. The end bars have their own spring-loaded posts.','bearing-section',[0,7,1.2,[0,0,1.78,3.90]]]]),
   figures(19,[
-    ['11','Section B–B, retracted. The platen is above the film. The two arms are angled up at the outside, with room for film to pass over the rods.','open-section',sectionCamera],
+    ['11','In the retracted section the corner springs tilt the arms up to their bevel stops. The film can pass over the rods.','open-section',sectionCamera],
     ['12','Section B–B, clamped. The carrier has risen. Both rods are farther apart and remain pressed against the film under the platen.','clamped-section',sectionCamera],
   ]),
 );

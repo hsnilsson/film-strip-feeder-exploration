@@ -37,30 +37,39 @@ function rotatePoint(point, pivot, angle) {
   ];
 }
 
-function hopper(g, selected) {
+function hopper(g, selected, square, open) {
   const [y,z] = toe;
   g.around('x',[0,y,z],90+degrees(tilt),()=>{
     g.box('base',0,y+3.55,z+.23,3.24,7.23,.19);
     g.box('support',-1.39,y+3.55,z-.30,.20,7.23,.54);
-    g.box('moving',1.36,y+3.55,z-.26,.18,7.23,.49);
+    const edge=1.34+.23*(1-square);
+    g.box('moving',edge,y+3.55,z-.26,.18,7.23,.49);
     // The adjustable outboard plate (112) is sprung toward the opposite side guide.
     for (const along of [1.42,4.66]) {
-      g.box('support',1.62,y+along,z+.06,.15,.56,.39);
-      g.spring('spring',[1.43,y+along,z+.164],[1.685,y+along,z+.164],.063,.035,3);
+      g.box('support',1.70,y+along,z+.06,.15,.56,.39);
+      g.track('steel',[[edge,y+along,z+.06],[1.82,y+along,z+.061]],.072);
+      g.spring('spring',[edge+.094,y+along,z+.162],[1.762,y+along,z+.162],.063,.027,3);
     }
     for (let i=0;i<6;i++) {
       const face = exposedFace - .049 * (i+1);
       g.box('film',0,y+filmLength/2,z-face,filmWidth,filmLength,.017);
     }
     if (selected) g.box('film',0,y+filmLength/2,z-exposedFace,filmWidth,filmLength,.016);
-    // Hinged guide 116 and foam roller 122 guide a strip to the stop.
-    roller(g,'steel',y+1.17,z-.34,.096,3.06);
-    g.box('support',0,y+4.46,z-.35,2.98,.25,.11);
+    const guideAxis=[-1.45,y,z-.32];
+    g.cylinder('steel',[guideAxis[0],y+1.12,guideAxis[2]],[guideAxis[0],y+6.46,guideAxis[2]],.075);
+    g.around('y',guideAxis,open,()=>{
+      g.box('support',0,y+4.46,z-.375,2.87,.28,.126);
+      g.box('support',0,y+2.01,z-.375,2.87,.237,.126);
+      roller(g,'steel',y+1.17,z-.34,.086,3.06);
+      roller(g,'dark',y+1.16,z-.335,.165,2.64);
+      for (const x of [-1.40,1.40])
+        g.track('support',[[x,y+1.15,z-.34],[x,y+5.10,z-.38],[x,y+6.80,z-.11]],.17,.125);
+    });
     for (const x of [-1.45,1.45]) {
-      g.track('support',[[x,y+1.15,z-.34],[x,y+5.10,z-.38],[x,y+6.80,z-.11]],.20,.14);
       g.box('support',x*.79,y+.041,z-.16,.60,.118,.42);
     }
-    roller(g,'dark',y+1.16,z-.335,.165,2.64);
+    g.box('dark',-1.41,y+1.58,z+.04,.188,.31,.169);
+    g.sweep('light',[-1.40,y+1.58,z+.033],[-1.14,y+1.58,z+.02],.041);
   });
   for (const x of [-1.58,1.58]) g.sweep('support',[x,.13,.32],[x,-.62,4.03],.24,.25);
 }
@@ -71,6 +80,14 @@ function pickup(g, swing, sealed) {
   const rim = rotatePoint(parkedCup,cupPivot,theta);
   roller(g,'steel',cupPivot[0],cupPivot[1],.115,3.31);
   for (const x of [-1.63,1.63]) g.box('support',x,cupPivot[0],.31,.24,.34,cupPivot[1]-.31);
+  const at=[1.49,cupPivot[0]-.21,cupPivot[1]+.38];
+  const drivePoint=rotatePoint([cupPivot[0]-.29,cupPivot[1]+.29],cupPivot,theta);
+  const end=[1.49,...drivePoint];
+  const pin=at.map((n,i)=>n*.56+end[i]*.44);
+  g.cylinder('drive',at,pin,.112,.057,16);
+  g.cylinder('steel',pin,end,.047,0,14);
+  g.track('air',[[1.10,cupPivot[0],cupPivot[1]+.24],[.24,cupPivot[0],cupPivot[1]+.24],
+    [.04,rim[0]+.43*Math.sin(tilt+theta),rim[1]+.43*Math.cos(tilt+theta)]],.071);
   g.around('x',[0,...cupPivot],degrees(theta),()=>{
     const mount = [0,parkedCup[0]+facing[0]*.52,parkedCup[1]+facing[1]*.52];
     g.track('moving',[[0,...cupPivot],[0,cupPivot[0]-.48,cupPivot[1]-.16],mount],.28,.24);
@@ -92,6 +109,10 @@ function receiver(g, jaw, advance, extended) {
     g.sweep('moving',[x,...hinge],[x,...bottom],.25,.16);
     g.box('support',x,hinge[0],.31,.23,.37,hinge[1]-.31);
   }
+  const pin=[1.45,3.57,.62], arm=[1.45,...bottom];
+  const tip=pin.map((n,i)=>n*.47+arm[i]*.53);
+  g.cylinder('drive',pin,tip,.100,.053,16);
+  g.cylinder('steel',tip,arm,.046,0,14);
   const rotation = advance/driveRadius;
   const witness = [nipY+.15*Math.cos(rotation),nipZ+driveRadius+.009+.15*Math.sin(rotation)];
   g.cylinder('steel',[1.409,...witness],[1.433,...witness],.039,0,12);
@@ -140,9 +161,10 @@ function selectedStrip(g, rim, direction, advance, captured) {
 }
 
 function stripHopper(g, pose, hopperOnly = false) {
-  const { swing = -.11, picked = 0, jaw = 0, vent = 0, travel = 0, armReturn = 0 } = pose;
+  const { swing = -.11, picked = 0, jaw = 0, vent = 0, travel = 0, armReturn = 0,
+    square=1, guide=hopperOnly?-12:0 } = pose;
   const active = picked >= .5;
-  hopper(g,!active);
+  hopper(g,!active,square,guide);
   if (hopperOnly) return;
   g.box('base',0,1.90,0,3.63,4.28,.31);
   const cup = pickup(g,swing*(1-armReturn)-.11*armReturn,active && vent < .5);
@@ -169,12 +191,22 @@ function reorderStation(g, state) {
     roller(g,'drive',y,z+.19,.18,2.64);
     roller(g,'steel',y,z-.19,.18,2.64);
     g.box('support',1.43,y,z-.31,.23,.28,.37);
+    if(y<0) {
+      g.box('dark',1.27,y+.28,z-.265,.191,.221,.247);
+      g.sweep('light',[1.27,y+.28,z-.024],[.84,y+.28,z+.017],.039);
+    }
   }
   for (const dz of [-.22,.22]) roller(g,'dark',1.14,z+dz,.218,2.72);
   g.box('support',1.53,1.14,z-.35,.48,.65,.60);
+  for (const y of [2.91,3.81]) {
+    g.frame('support',0,y,z+.124,2.74,.71,.121,.19,.15);
+    g.box('dark',1.12,y,z+.273,.46,.58,.227);
+    g.sweep('light',[1.12,y,z+.277],[.91,y,z+.015],.085);
+  }
   g.box('steel',0,5.72,z+1.48,2.86,1.02,.63);
   g.cylinder('dark',[0,5.72,z+.60],[0,5.72,z+1.60],.51);
   g.frame('steel',0,5.72,z-.22,2.55,1.19,.14,.42);
+  g.box('light',0,5.72,z-.30,1.78,.93,.12);
   film(g,[[-3.75,z],[7.83,z]],filmWidth);
 }
 
@@ -192,6 +224,8 @@ function negative(g) {
     }
   }
   for (const y of [-2.24,0,2.24]) g.frame('dark',0,y,.401,1.76,2.18,.014,.047);
+  for (const y of [-2.24,0,2.24]) for (const offset of [-.72,-.55,-.31,-.17,.02,.22,.46,.59,.78])
+    g.box('dark',-1.009,y+offset,.403,.141,offset>.40?.07:.042,.012);
 }
 
 const perspective = [61,28,1.30,[0,2.25,3.55,5.95]];
@@ -211,8 +245,9 @@ export const gretagHopper = record('Gretag hopper with pivoting vacuum arm and c
     ['5','The three framed images and perforations illustrate the film format.','negative',plan]]));
 
 const cycle = mechanism('hopper',perspective,[
-  [0,'4B','Square the stack',{ swing:-.11,picked:0,jaw:0,vent:0,travel:0,armReturn:0 },
+  [0,'4B','Square the stack',{ swing:-.11,picked:0,jaw:0,vent:0,travel:0,armReturn:0,square:0,guide:-12 },
     'The spring-loaded plate aligns the pile laterally. The foam roller helps bring the strip ends to stop 120.'],
+  [.86,null,null,{ square:1,guide:0 }],
   [1.60,'4A','Seal on the exposed strip',{ swing:0,picked:0 },
     'Cup 125 turns into the stack and seats with its rim parallel to the presented strip.'],
   [1.92,null,null,{ picked:1 }],

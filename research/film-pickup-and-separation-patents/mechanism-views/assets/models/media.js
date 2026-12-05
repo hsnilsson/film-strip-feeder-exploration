@@ -1,27 +1,89 @@
-import { f, record, sheet, roller, shaft, end, side, iso, plan, detail, pile, tray, film, cup, gear } from './shared.js';
+import { f, record, sheet, roller, shaft, end, side, iso, plan, detail } from './shared.js';
 import { gretagHopper } from './swinging-strip.js';
+import { drawReceptacle, drawSorter } from './receptacles.js';
 
 function mount(g,x,y,z,part='steel'){
   g.frame(part,x,y,z,2.90,2.91,.105,.38);
   sheet(g,'film',x,y,z+.026,2.13,2.13);
 }
 
-function slideLoader(g, { load, send, jaw }) {
+function rotaryTray(g,{sector=false,detached=false,index=0}={}) {
+  const y=detached?-3.40:-.80, cx=2.86, cz=.681;
+  const point=(r,a,at)=>[cx-r*Math.cos(a*Math.PI/180),at,cz+r*Math.sin(a*Math.PI/180)];
+  const rings=[[1.35,1.48],[4.29,4.42]];
+  if(sector) {
+    for(let i=-21;i<21;i+=3) for(const [inner,outer] of rings) {
+      const section=at=>[point(inner,i,at),point(outer,i,at),point(outer,i+3,at),point(inner,i+3,at)];
+      g.solid('support',section(y-1.42),section(y+1.42),false);
+    }
+  } else {
+    for(const [inner,outer] of rings) g.cylinder('support',[cx,y-1.42,cz],[cx,y+1.42,cz],outer,inner,80);
+    g.cylinder('steel',[cx,y+1.43,cz],[cx,y+1.74,cz],1.26,.60,40);
+    g.cylinder('drive',[cx,y+1.74,cz],[cx,y+2.17,cz],.48,.24,24);
+    for(const x of [cx-.57,cx+.57]) g.box('moving',x,y+1.85,cz-.24,.26,.27,2.1);
+    g.box('moving',cx,y+1.85,cz-.47,1.39,.27,.25);
+    if(detached) g.cylinder('drive',[cx+.61,y+2.54,cz-.56],[cx+.61,y+3.03,cz-.56],.34);
+  }
+  const count=sector?10:80;
+  for(let i=0;i<count;i++) {
+    const angle=(i-Math.floor(count/2)+.5)*4.5+index;
+    g.around('y',[cx,y,cz],angle,()=>g.box('steel',0,y,cz-.019,2.81,2.83,.038));
+  }
+  for(const a of [-13.5,-9,-4.5,4.5,9,13.5])
+    g.around('y',[cx,y,cz],a+index,()=>mount(g,0,y,cz-.043,'support'));
+  // The stationary base has only one opening, at the index used by the transfer guide.
+  const steps=sector?12:120, from=sector?-18:-180;
+  for(let i=0;i<steps;i++) {
+    const angle=from+i*3;
+    if(angle>=-3&&angle<3) continue;
+    const section=at=>[point(1.47,angle,at),point(4.29,angle,at),
+      point(4.29,angle+3,at),point(1.47,angle+3,at)];
+    g.solid('support',section(y+1.42),section(y+1.51),false);
+  }
+}
+
+function slideLoader(g,{load=0,send=170,jaw=0,scan=0,position,index=0,showTray=true,arms=true,optics=false}={}) {
   const radians = Math.PI / 180;
   const travel = send >= 170 ? -.765 + 2.17*Math.sin(load*radians) :
     Math.max(-.765, .52 + 2.31*Math.sin(Math.min(70.9,send)*radians) - 1.455);
   g.frame('base',0,.32,.21,6.45,6.70,.28,.39);
+  if(showTray) rotaryTray(g,{sector:true,index});
   for (const x of [-1.62,1.62]) {
-    g.box('support',x,.35,.53,.22,4.44,.23);
-    g.box('steel',x,-1.93,.51,.24,1.08,.25);
-    const pressureX = x - Math.sign(x)*jaw;
-    g.box('moving',pressureX,1.34,.61,.23,2.12,.19);
-    g.spring('spring',[x*1.34,1.35,.76],[pressureX,1.35,.76],.12);
+    g.box('support',x,-.806,.53,.24,2.81,.20);
+    g.box('steel',x,-.18,.603,.31,1.22,.070);
+    g.cylinder('steel',[-2.90,x*.194+1.27,.46],[2.91,x*.194+1.27,.46],.091);
+    const s=Math.sign(x), pressureX=scan+s*(1.448+jaw);
+    for (const [low,high] of [[.569,.682],[.805,.682]]) {
+      const jawProfile=[[pressureX-s*.105,low],[pressureX+s*.37,low],
+        [pressureX+s*.37,high],[pressureX+s*.008,high]];
+      g.solid('moving',jawProfile.map(([xx,h])=>[xx,.28,h]),jawProfile.map(([xx,h])=>[xx,2.38,h]));
+    }
+    for (const y of [.48,2.10]) {
+      const link=[scan+s*1.97,y+.17,.52];
+      g.sweep('steel',link,[pressureX+s*.201,y,.601],.117,.073);
+      shaft(g,link[0],link[1],.465,.052,.149,'steel');
+    }
+    g.spring('spring',[scan+s*1.05,1.37,.533],[pressureX+s*.22,1.37,.533],.072,.026,4);
   }
-  g.box('support',0,2.77,.60,3.10,.12,.16);
-  mount(g,0,travel,.638,'moving');
+  g.frame('support',scan,1.26,.493,3.95,2.98,.119,.57,.45);
+  shaft(g,scan+.74,2.77,.576,.068,.302,'steel');
+  g.box('dark',scan+1.28,2.48,.878,.25,.379,.189);
+  g.sweep('light',[scan+1.28,2.48,.878],[scan+1.28,2.48,.662],.063);
+  mount(g,scan,position ?? travel,.638,'moving');
+  if(optics) {
+    shaft(g,0,1.26,1.38,.54,.73,'glass');
+    shaft(g,0,1.26,-.46,.46,.39,'glass');
+    g.sweep('light',[0,1.26,-.116],[0,1.26,1.38],.074);
+    g.box('light',0,1.26,2.05,1.73,.54,.371);
+  }
+  if(!arms) return;
   const loading = [-2.26,-2.22,.69], returning = [2.18,.52,.69];
-  for (const pin of [loading,returning]) shaft(g,pin[0],pin[1],.49,.13,.36);
+  for(const [x,y] of [loading,returning]) {
+    shaft(g,x,y,.28,.189,.31,'drive');
+    shaft(g,x,y,.53,.124,.28,'steel');
+    g.spring('spring',[x,y,.537],[x,y,.686],.089,.024,3);
+  }
+  for (const z of [.54,.79]) roller(g,'steel',-2.22,z,.105,.35,-.67);
   g.around('z',loading,load,()=>{
     g.track('moving',[loading,[-1.88,-2.64,.69],[-.39,-2.56,.69],[-.09,-2.22,.69]],.14,.11);
   });
@@ -30,127 +92,62 @@ function slideLoader(g, { load, send, jaw }) {
   });
 }
 
+function layeredMount(g,y,z,part,arch=0) {
+  if(arch===0) {
+    g.frame('support',0,y,z,2.91,2.91,.068,.418);
+    g.frame(part,0,y,z+.065,2.89,2.89,.074,.359);
+    sheet(g,'film',0,y,z+.079,2.16,2.16);
+    for (const d of [-1,1]) g.box('moving',0,y+d*1.092,z+.054,2.13,.089,.059);
+    return;
+  }
+  const archCurve=x=>z+arch*Math.max(0,1-(x/1.45)**2);
+  for (const s of [-1,1]) g.box(part,s*1.276,y,z, .329,2.91,.134);
+  for(let i=0;i<16;i++) {
+    const x=-1.125+2.25*i/16, b=x+2.25/16;
+    const tip=(at)=>[at,y,archCurve(at)];
+    g.ribbon('film',[tip(x),tip(b)].map(([a,b,c])=>[a,b,c+.077]),2.15,[0,1,0]);
+    for(const dy of [-1.268,1.268]) {
+      const section=(py)=>[[x,py,archCurve(x)],[b,py,archCurve(b)],
+        [b,py,archCurve(b)+.134],[x,py,archCurve(x)+.134]];
+      g.solid(part,section(y+dy-.181),section(y+dy+.181),false);
+    }
+  }
+}
+
 export const models = {
   US5555042A: record('Rotary slide tray, loader and separate return arm',(g,state,pose)=>{
-    if (pose.send !== undefined) return slideLoader(g,pose);
-    const onlyGate=['gate','optics'].includes(state);
-    const detached=state==='exploded';
-    const wheel=['tray','exploded','machine'].includes(state);
-    if(wheel) {
-      const c=[0,-2.40,1.63];
-      const y=detached?-3.54:-2.40;
-      const r=2.07;
-      g.cylinder('support',[0,y-.47,1.63],[0,y+.48,1.63],r,1.08,44);
-      g.cylinder('steel',[0,y+.47,1.63],[0,y+.61,1.63],2.25,1.82,44);
-      for(let i=0;i<18;i++) g.around('y',[0,y,1.63],i*20,()=>{
-        g.sweep('support',[0,y-.39,2.63],[0,y+.43,3.55],.077,.13);
-        g.sweep('steel',[0,y-.27,2.64],[0,y+.42,3.48],.057,.15);
-      });
-      if(detached) gear(g,2.48,c[1]+1.25,1.44,.42,.28);
-    }
-    if(!onlyGate) g.frame('base',0,.21,.21,5.48,5.27,.33,.42);
-    for(const x of [-1.60,1.60]) g.box('support',x,.75,.59,.23,3.76,.22);
-    const y=state==='return'?.25:1.04;
-    mount(g,0,y,.64,'moving');
-    g.box('moving',0,2.15,.63,3.2,.31,.20);
-    for(const x of [-1.65,1.65]) {
-      g.spring('spring',[x,y,1.12],[x*1.20,y,1.49],.13);
-      g.box('support',x,y,.71,.32,2.90,.28);
-    }
-    if(state==='optics' || state==='machine') {
-      shaft(g,0,1.05,1.30,.56,1.09,'glass');
-      shaft(g,0,1.05,-.91,.48,.46,'glass');
-      g.sweep('light',[0,1.05,-.44],[0,1.05,1.30],.075);
-    }
-    if(onlyGate || state==='machine') return;
-    for(const s of [-1,1]) {
-      const x=s*2.35,z=.79;
-      shaft(g,x,-1.61,.42,.18,.49);
-      const targetY=s===-1 ? state==='return'?-.39:.71 : state==='return'?.65:-1.43;
-      g.track(s===-1?'moving':'drive',[[x,-1.61,z],[s*1.07,targetY,z],[s*.71,targetY,z]],.23,.14);
-    }
+    if(pose.send!==undefined) return slideLoader(g,pose);
+    if(state==='tray'||state==='exploded') return rotaryTray(g,{detached:state==='exploded'});
+    const gate=state==='gate'||state==='optics'||state==='machine';
+    slideLoader(g,{load:gate?68:state==='return'?-25:36,send:state==='return'?41:170,
+      jaw:gate?.056:0,showTray:!gate,arms:!gate,optics:state==='optics'||state==='machine'});
   },f(1,[['2 cover','The cover depicts the slide gate and scanner drive assembly.','machine']]),
   f(2,[['1','Optical geometry and the scanning direction relative to the mounted slide.','optics',iso]]),
   f(3,[['2','The scan gate aligns with the light integrator and carriage.','machine',iso]]),
-  f(4,[['3','Self-centring guide jaws locate the slide against a stop.','gate',detail]]),
-  f(5,[['4','The rotary tray indexes a radial slot at the load opening.','tray',iso]]),
-  f(6,[['5','Exploded tray, mounting adapter and stepper drive.','exploded',iso]]),
+  f(4,[['3','Spring-loaded V jaws locate both edges. A stop pin fixes insertion depth and the corner closes the optical sensor.','gate',detail]]),
+  f(5,[['4','The vertical carousel presents one of 80 radial slots to the fixed base opening.','tray',iso]]),
+  f(6,[['5','The hub adapter locks the fixed base to a U-shaped receiver while the slide compartments index around it.','exploded',iso]]),
   f(7,[['6','The separate load and return arms share the fixed guide to the scan gate.','load',iso]]),
   f(8,[['7','Plan of the pivots. The second arm sends the mount back to its tray slot.','return',plan]]),
   f(9,[['8','Controller schematic for tray positioning, scan and return. The scene shows the arm and gate controlled by it.','return',iso]])),
 
   EP0750228A1: record('Photofinishing receptacle sorting and film retainer',(g,state,pose)=>{
-    const retention=state.startsWith('retainer');
-    const open=state.endsWith('open');
-    const alternate=state.startsWith('retainerB');
-    const receiver=(y,z)=>{
-      g.box('base',0,y,z,3.52,2.16,.16);
-      for(const x of [-1.65,1.65]) {
-        g.box('support',x,y,z+.16,.20,2.18,.58);
-        g.cylinder('steel',[x-.32,y+.55,z+.12],[x+.32,y+.55,z+.12],.14);
-      }
-      g.box('support',0,y+.99,z+.16,3.17,.17,.44);
-      g.box('spring',1.11,y,z+.22,.21,1.67,.26);
-      for(let i=0;i<4;i++) g.box('paper',-.35,y,z+.18+i*.035,1.97,1.55,.03);
-      g.box('film',1.23,y,z+.28,.69,1.69,.075);
-    };
-    if(retention){
-      receiver(0,.25);
-      g.box('support',-1.66,0,.31,.19,2.28,4.31);
-      const z=alternate?1.83:2.22;
-      shaft(g,-1.37,-.56,.49,.075,3.04,'moving');
-      const angle = pose.angle ?? (open?-60:18);
-      g.around('z',[-1.36,-.56,z],angle,()=>{
-        g.track('moving',[[-1.36,-.56,z],[-.81,-.56,z],[-.56,.05,z],[-.43,.48,z]],.16);
-        g.box('spring',-.43,.48,z-.13,.16,.38,.31);
-      });
-      g.spring('spring',[-1.42,-.25,z-.50],[-1.42,-.25,z+.21],.13);
-      g.box('film',-.62,.51,.41+(pose.lift ?? 0),.13,1.08,3.53);
-      if(alternate) {
-        shaft(g,-1.39,.45,.47,.083,3.11,'steel');
-        g.sweep('moving',[-1.39,.43,z+.29],[-.76,1.12,z+.29],.16);
-      }
-      return;
-    }
-    if(state==='single'){receiver(0,.14);return;}
-    const incline=state==='waiting'?20:12;
-    g.around('x',[0,0,.69],-incline,()=>{
-      for(const x of [-1.93,1.93]){
-        g.box('support',x,0,.52,.39,8.19,.25);
-        for(const y of [-3.41,-2.11,-.89,.36,1.56,2.74,3.76]) {
-          g.cylinder('steel',[x-.21,y,.74],[x+.21,y,.74],.15);
-        }
-      }
-      for(const y of [-2.81,-.44,state==='release'?2.35:1.78]) receiver(y,.86);
-      const q=state==='waiting'?1.31:2.52;
-      g.around('x',[0,q,.68],state==='release'?32:-12,()=>{
-        roller(g,'drive',q,.69,.17,4.46);
-        for(const x of [-1.82,1.82]) g.sweep('moving',[x,q,.69],[x,q-.32,1.26],.24);
-      });
-      if(state==='sensors') for(const x of [-1.87,1.87]) {
-        g.box('dark',x,.93,1.52,.31,.34,.44);
-        g.sweep('light',[x,.94,1.66],[x*.22,.94,1.66],.048);
-      }
-    });
-    if(['line','exposure','second'].includes(state)){
-      g.box('base',0,0,-.80,5.37,9.38,.71);
-      g.box('dark',0,2.65,2.70,4.37,1.36,.76);
-      if(state==='exposure') shaft(g,0,-.77,1.61,.45,.82,'glass');
-    }
+    if(state.startsWith('retainer')||state==='single') drawReceptacle(g,state,pose);
+    else drawSorter(g,state);
   },f(1,[['1 cover','The cover shows the delivery loop across the photofinishing line.','line',iso]]),
   f(9,[['1','Overall line with receptacles linking print and film operations.','line',iso]]),
   f(10,[['2','Exposure and processing layout. The scene shows the relevant physical station.','exposure',iso]]),
   f(11,[['3','Perspective of the essential transport and sorting loop.','line',[-144,44,1]]]),
-  f(12,[['4','Guide rollers support the receptacle while it travels.','waiting',end],['5','A receptacle has separate locations for prints and film.','single',iso]]),
-  f(13,[['6','The sorter drives receptacles around the guide path.','release',side]]),
-  f(14,[['7','Film-loading station stop presented against the oncoming receptacle.','release',side],
-    ['8','The waiting-station stopper meters one receptacle out of the queue.','waiting',iso]]),
+  f(12,[['4','Pairs of rollers straddle the rail below each receptacle.','waiting',end],['5','The print tray sits above a separate film-holder pocket.','single',iso]]),
+  f(13,[['6','Chains lift the receptacles around the steeper parts of the loop. The loading and waiting stations use gravity and stops.','line',side]]),
+  f(14,[['7','A solenoid pivots the loading-station stop clear of its receptacle lug.','release',side],
+    ['8','The waiting station uses two pins on one rocker. One frees the leading receptacle as the other holds the queue.','waiting',iso]]),
   f(15,[['9','Photoelectric sensing points across the print loading station.','sensors',plan],
     ['10','Alternative installation of the photofinishing line.','second',iso]]),
-  f(16,[['11','The film retainer arm sits beside its vertical release shaft.','retainerA',iso]]),
-  f(17,[['12A','The arm holds the film at rest.','retainerA',side],['12B','The arm moves clear to release the film.','retainerA-open',side],
-    ['12C','Release shaft and arm in the retaining condition.','retainerA',plan],['12D','The shaft has turned to the release condition.','retainerA-open',plan]]),
-  f(18,[['13','Modified retainer with an additional lever and shaft.','retainerB',iso]]),
+  f(16,[['11','A spring-loaded arm reaches through the film-holder frame. The release shaft carries an eccentric roller.','retainerA',iso]]),
+  f(17,[['12A','The spring holds the film holder against its receptacle.','retainerA',side],['12B','The cam roller turns with the release shaft and pushes the arm clear.','retainerA-open',side],
+    ['12C','One fixed guide leg turns the shaft into its retaining position.','retainerA',plan],['12D','A guide leg on the other side turns the shaft into its release position.','retainerA-open',plan]]),
+  f(18,[['13','The second design uses a sliding three-peak cam shaft and a separate anti-rotation guide.','retainerB',iso]]),
   f(19,[['14A','Modified retainer with the film released.','retainerB-open',end],
     ['14B','The release condition viewed in plan.','retainerB-open',plan],
     ['14C','The arm returns to retain the film.','retainerB',end],
@@ -162,51 +159,67 @@ export const models = {
 
   EP1267203B1: record('Slide cartridge with rising separator projection',(g,state,pose)=>{
     const close=['lip','lip-work'].includes(state);
-    const loaded=state==='pick'||state==='lift'||state==='lip-work';
     const lift=state==='lift'||state==='lip-work';
     const frameZ=.64;
     const travel=pose.slide ?? (state==='pick'?.36:lift?1.13:0);
-    const rear=-1.38;
+    const mounted=pose.mount ?? travel;
+    const tilt=-Math.atan2(.181,3.015-travel)*180/Math.PI*Math.max(0,Math.min(1,(travel-.21)/.39));
     if(close){
-      mount(g,0,travel,frameZ,'moving');
-      g.around('x',[0,-1.42,.812],lift?11:0,()=>mount(g,0,0,.812,'support'));
+      layeredMount(g,lift?.82:.37,frameZ,'moving');
+      g.around('x',[0,1.35,.807],lift?-9:-1,()=>layeredMount(g,0,.807,'support'));
       return;
     }
     g.box('base',0,.55,0,5.41,10.0,.28);
+    const exploded=state==='exploded', recess=state==='recess';
     for(const x of [-1.57,1.57]) {
-      if (state==='exploded') g.box('support',x,0,.28,.34,3.07,2.88);
+      if (exploded) g.box('support',x,0,.56,.184,3.21,2.90);
       else for(const y of [-1.42,1.42]) g.box('support',x,y,.28,.34,.29,2.88);
+      g.box('steel',x*.893,-.008,.407,.239,3.04,.231);
+      g.box('support',x*.827,2.13,.281,.456,2.92,.351);
+      g.box('support',x*.827,4.52,.283,.456,1.88,.351);
     }
-    g.box('support',0,1.47,1.17,3.44,.21,2.09);
-    for(const x of [-1.46,1.46]) g.box('steel',x,0,.35,.46,3.03,.28);
-    for(let i=1;i<=7;i++) {
-      const z=frameZ+i*.14;
-      g.around('x',[0,rear,z],i===1 ? (pose.tilt ?? (lift?9:0)) : 0,()=>mount(g,0,0,z-(pose.settle ?? 0),'steel'));
+    g.box('base',0,2.13,.28,2.17,2.92,recess?.176:.35);
+    g.box('support',0,1.52,1.16,3.22,.171,2.01);
+    g.box('support',0,-1.55,1.10,3.24,.152,2.16);
+    if(!exploded) {
+      for(let i=1;i<=7;i++) {
+        const z=frameZ+i*.154-(pose.settle ?? 0);
+        g.around('x',[0,1.38,z],tilt,()=>layeredMount(g,0,z,'steel'));
+      }
+      layeredMount(g,mounted,frameZ,'moving',recess?-.17:0);
     }
-    mount(g,0,pose.mount ?? travel,frameZ,'moving');
-    g.box('moving',0,rear+travel,.32,2.24,2.45,.22);
-    g.box('moving',0,rear-.01+travel,.54,2.27,.21,.16);
-    const z=pose.projection ?? (lift?.79:.55);
-    g.sweep('moving',[0,rear-.28+travel,.49],[0,rear+.06+travel,z],.35,.21);
-    g.box('spring',0,1.59,.70,2.95,.18,.56);
-    g.spring('spring',[0,1.72,1.15],[0,1.95,1.56],.16);
-    gear(g,1.99,rear,-.046,.48,.30);
-    if(state==='exploded') g.box('support',0,1.84,1.80,3.28,.22,1.54);
+    if(!exploded) {
+      g.box('moving',0,-.96+travel,.294,2.18,1.81,.273);
+      g.box('moving',0,-1.474+travel,.552,2.02,.16,.152);
+      const projection=[[-1.95+travel,.546],[-1.92+travel,.925],[-1.76+travel,.971],[-1.12+travel,.552]];
+      g.solid('moving',projection.map(([y,z])=>[-.187,y,z]),projection.map(([y,z])=>[.187,y,z]));
+      roller(g,'steel',-1.785+travel,.936,.076,.375);
+      shaft(g,.91,-.76,.163,.427,.135,'drive');
+      shaft(g,.91,-1.28+travel,.216,.145,.106,'steel');
+    }
+    const guardY=exploded?2.36:1.75;
+    roller(g,'steel',guardY,1.48,.078,3.24);
+    g.around('x',[0,guardY,1.48],pose.guard ?? (state==='pick'||state==='lift'||recess?16:0),()=>{
+      g.box('moving',0,guardY,.855,3.07,.15,.625);
+      for(const x of [-1.271,1.271]) g.box('moving',x,guardY,.709,.527,.15,.156);
+    });
+    for (const x of [-1.26,1.26]) g.spring('spring',[x,guardY+.08,.89],[x,guardY+.52,.89],.083,.026,4);
     if(['line','overview','recess'].includes(state)) {
-      for(const y of [2.09,3.50]) for(const z of [.47,.85]) roller(g,'drive',y,z,.18,3.24);
-      g.frame('support',0,3.24,.31,3.58,2.41,.20,.31);
-      if(state==='line') g.frame('base',0,4.48,.28,3.55,1.63,.65,.35);
+      for(const y of [2.15,3.68]) for(const z of [.475,.80]) roller(g,'drive',y,z,.155,3.27);
+      g.frame('support',0,3.47,.292,3.38,1.16,.173,.35);
+      g.sweep('light',[0,3.44,.35],[0,3.44,1.29],.092);
+      if(!recess) g.frame('base',0,5.36,.27,3.23,2.99,2.24,.148);
     }
   },f(10,[['1','Supply, scanning area and receiving cartridge in the carrier.','overview',iso]]),
   f(11,[['2','Exploded supply cartridge and the spring-biased slot guard.','exploded',iso]]),
   f(12,[['3','Standby. The lowest slide rests on its lateral supports.','working',side],
-    ['4','The feed step starts pushing the bottom mount from its rear edge.','pick',side]]),
-  f(13,[['5','The moving projection lifts the next mount away from the one being fed.','lift',side],
+    ['4','A cam moves the base plate. Its low claw catches only the rear edge of the bottom mount.','pick',side]]),
+  f(13,[['5','The rounded tip of the fixed projection slides under the second mount and lifts its rear edge clear of the lower mount’s lip.','lift',side],
     ['6','The feeder returns and the next mount can settle.','working',[-86,20,1]]]),
   f(14,[['7','Front elevation of supply, transport and receiving positions.','line',end]]),
   f(15,[['8','Plan of the feed, sensing and receiving positions.','line',plan]]),
   f(16,[['9','The overlapping lips of the lower two mounts can interfere.','lip',side],
     ['10','With the next mount lifted, the moving lower lip passes free.','lip-work',side]]),
-  f(17,[['11','A recess in the base provides extra room at the feed path.','recess',end],
-    ['12','A bowed mount can pass through the provided recess.','recess',side]])),
+  f(17,[['11','The outgoing base has a lowered centre. The retaining plate also has a cutout above it.','recess',end],
+    ['12','Only the lateral edges of a bowed mount rest on the rails as it passes through the recessed base.','recess',side]])),
 };

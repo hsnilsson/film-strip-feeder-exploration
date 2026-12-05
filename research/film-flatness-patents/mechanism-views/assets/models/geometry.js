@@ -89,6 +89,7 @@ export function makeScene() {
     const half = scale(across, width/2);
     for (let i = 1; i < points.length; i++) {
       const a = points[i-1], b = points[i];
+      if (Math.hypot(...sub(b,a)) < 1e-10) continue;
       face(part, [sub(a, half), add(a, half), add(b, half), sub(b, half)], false);
     }
   };
@@ -151,6 +152,36 @@ export function record(title, draw, ...pages) {
 
 export function sheet(scene, part, x, y, z, width, length) {
   scene.ribbon(part, [[x,y-length/2,z], [x,y+length/2,z]], width);
+}
+
+// Rectangular openings in both edge margins, indexed to the transport pitch.
+export function perforatedStrip(scene, { width, length, x = 0, center = 0, pitch,
+  edge, holeWidth, holeLength, elevation, part = 'film', crossSection = [] }) {
+  const start = center-length/2;
+  const end = center+length/2;
+  const inner = edge-holeWidth/2, outer = edge+holeWidth/2;
+  const panel = (a,b,y0,y1) => {
+    if (y1 <= y0) return;
+    const stations = [a,...crossSection.filter(at => a < at && at < b),b];
+    for (let i=1;i<stations.length;i++) {
+      const left = x+stations[i-1], right = x+stations[i];
+      scene.face(part,[[left,y0,elevation(y0,left)],[right,y0,elevation(y0,right)],
+        [right,y1,elevation(y1,right)],[left,y1,elevation(y1,left)]],false);
+    }
+  };
+  let previous = start;
+  const first = center-Math.ceil(length/(2*pitch))*pitch;
+  for (let y=first;y-holeLength/2<end;y+=pitch) {
+    const opening = Math.max(start,y-holeLength/2);
+    const closing = Math.min(end,y+holeLength/2);
+    if (closing <= start) continue;
+    panel(-width/2,width/2,previous,opening);
+    panel(-width/2,-outer,opening,closing);
+    panel(-inner,inner,opening,closing);
+    panel(outer,width/2,opening,closing);
+    previous = closing;
+  }
+  panel(-width/2,width/2,previous,end);
 }
 
 export function sectionOfPath(route, end, length) {

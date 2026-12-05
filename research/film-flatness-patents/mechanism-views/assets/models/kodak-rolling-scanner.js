@@ -23,13 +23,27 @@ const track = Array.from({length: 85},(_,i)=>{
 const fullLength = track.slice(1).reduce((l,p,i)=>l+Math.hypot(p[1]-track[i][1],p[2]-track[i][2]),0);
 const scanPosition = fullLength/2;
 
+const curlSamples=[[0,.272],[.98,0],[1.24,-.064],[1.59,0]];
+function freeCurl(distance) {
+  const index=curlSamples.findIndex(([end])=>end>=distance);
+  if(index<0) return 0;
+  if(index===0) return curlSamples[0][1];
+  const [a,b]=curlSamples.slice(index-1,index+1);
+  const ratio=.5-.5*Math.cos(Math.PI*(distance-a[0])/(b[0]-a[0]));
+  return a[1]+(b[1]-a[1])*ratio;
+}
+
 function edgeRollers(g, outer) {
   for (const s of [-1,1]) {
     roller(g,'support',0,axleHeight,supportRadius,.54,s*2.15);
     if (!outer) continue;
     roller(g,'steel',0,axleHeight,supportRadius+.08,.28,s*2.56);
+    g.cylinder('drive',[s*2.686,0,axleHeight],[s*2.72,0,axleHeight],1.22,.41,40);
+    g.cylinder('steel',[s*2.68,0,axleHeight],[s*2.78,0,axleHeight],.413,.163);
     roller(g,'steel',0,axleHeight,.16,.80,s*2.92);
-    g.box('base',s*3.13,0,.24,.28,.58,axleHeight-.19);
+    g.box('base',s*3.13,0,.24,.28,.73,axleHeight-.19);
+    g.cylinder('steel',[s*3.00,0,axleHeight],[s*3.30,0,axleHeight],.27,.166);
+    g.box('steel',s*3.13,0,.15,.65,.82,.10);
   }
 }
 
@@ -39,7 +53,11 @@ function belts(g, complete) {
     const [inlet,outlet] = [arc[0],arc.at(-1)];
     const idlers = [[x,-1.94,2.70],[x,-1.99,4.85],[x,1.99,4.85],[x,2.02,2.74]];
     if (complete) {
-      for (const [,y,z] of idlers) roller(g,'steel',y,z,.20,.29,x);
+      for (const [,y,z] of idlers) {
+        roller(g,'steel',y,z,.20,.29,x);
+        for (const offset of [-.157,.157]) roller(g,'drive',y,z,.229,.045,x+offset);
+        roller(g,'steel',y,z,.069,.71,x);
+      }
       const path = [[x,-2.18,4.85],[x,-2.14,2.70],[x,-1.94,2.49],inlet,...arc.slice(1),
         [x,2.02,2.54],[x,2.22,2.74],[x,2.19,4.85],[x,1.99,5.05],[x,-1.99,5.05],[x,-2.18,4.85]];
       g.ribbon('dark',path,.24);
@@ -50,7 +68,10 @@ function belts(g, complete) {
   }
   if (complete) {
     roller(g,'steel',2.02,2.74,.082,5.75);
-    roller(g,'drive',2.02,2.74,.35,.74,3.10);
+    g.cylinder('drive',[2.91,2.02,2.74],[4.01,2.02,2.74],.381);
+    g.cylinder('steel',[3.00,2.02,2.74],[3.14,2.02,2.74],.471);
+    g.cylinder('support',[4.00,2.02,2.74],[4.09,2.02,2.74],.386);
+    g.box('support',3.09,2.02,1.58,.22,.85,1.16);
   }
 }
 
@@ -63,10 +84,16 @@ function guides(g, inlet, outlet) {
   g.track('support',g.arc([0,0,axleHeight],filmRadius-.087,144,94,15),.65,.095);
   for (const [s,amount] of [[-1,inlet],[1,outlet]]) {
     const y=s*1.18, z=4.32;
-    roller(g,'steel',y,z,.105,1.90);
+    roller(g,'steel',y,z,.105,3.99);
+    g.cylinder('drive',[1.65,y,z],[2.12,y,z],.234);
+    g.cylinder('steel',[1.58,y,z],[1.68,y,z],.278,.113);
+    g.box('support',1.80,y,z+.18,.20,.49,.67);
     g.around('x',[0,y,z],-s*amount*32,()=>{
       g.track('moving',[[0,y,z+.25],[0,y,z],[0,s*.70,gateZ+.41],
         [0,s*.135,filmProfile(.135)+.085]],1.27,.112);
+      const bevel=[[s*.09,filmProfile(.135)+.061],[s*.28,gateZ+.036],
+        [s*.38,gateZ+.136],[s*.10,gateZ+.157]];
+      g.solid('moving',bevel.map(([y,z])=>[-.665,y,z]),bevel.map(([y,z])=>[.665,y,z]));
     });
   }
 }
@@ -88,8 +115,7 @@ function film(g, lead, inlet, outlet) {
   const slices=path.map((p,i)=>{
     if(i) at+=Math.hypot(p[1]-path[i-1][1],p[2]-path[i-1][2]);
     const endDistance=Math.min(at,stripLength-at);
-    const loose= .21*clampTo(1-endDistance/.98,0,1)**2
-      - .033*Math.max(0,1-Math.abs(endDistance-1.25)/.24);
+    const loose=freeCurl(endDistance);
     const guide = Math.max(1-inlet,1-outlet);
     const weight = clampTo(1-Math.abs(p[1])/.56,0,1);
     const bow = loose*(1-weight*guide);
@@ -104,21 +130,26 @@ function film(g, lead, inlet, outlet) {
   }
 }
 
-function curlSection(g,bow) {
+function curlSection(g,distance) {
   const z=.66;
-  for (const x of [-2.08,2.08]) {
-    g.box('support',x,0,z-.29,.45,.76,.29);
-    g.box('dark',x,0,z+.025,.31,.75,.11);
+  for (const s of [-1,1]) {
+    g.box('support',s*2.32,0,z-.27,.34,.82,.27);
+    g.box('support',s*2.02,0,z-.188,.26,.82,.188);
+    g.box('support',s*2.41,0,z,.16,.82,.073);
+    g.box('dark',s*2.13,0,z+.033,.33,.79,.087);
   }
-  const points=Array.from({length:17},(_,i)=>{
-    const x=filmWidth*(i/16-.5);
-    return [x,0,z+.015+bow*Math.max(0,1-(x/1.96)**2)];
+  const points=y=>Array.from({length:19},(_,i)=>{
+    const x=filmWidth*(i/18-.5);
+    return [x,y,z+.016+freeCurl(distance+y)*Math.max(0,1-(x/1.97)**2)];
   });
-  g.ribbon('film',points,.61,[0,1,0]);
+  const rows=[-.32,-.16,0,.16,.32].filter(y=>distance+y>=0).map(points);
+  for(let i=1;i<rows.length;i++) for(let j=1;j<rows[i].length;j++) {
+    g.face('film',[rows[i-1][j-1],rows[i-1][j],rows[i][j],rows[i][j-1]],false);
+  }
 }
 
 function build(g,state,pose) {
-  const curl = { 'curl-a':.26, 'curl-b':0, 'curl-c':-.075, 'curl-d':0 };
+  const curl = { 'curl-a':0, 'curl-b':.98, 'curl-c':1.24, 'curl-d':1.59 };
   if (state in curl) return curlSection(g,curl[state]);
   const lead = pose.lead ?? scanPosition + 1.5;
   const inlet = pose.inlet ?? (state === 'guides' ? 0 : 1);
@@ -142,11 +173,11 @@ export const rollingScanner = record('Kodak continuous rolling scan gate',build,
     ['2','The stepped rollers support opposite film margins and leave the optical path in the middle open.','optics',[0,8,1.33,[0,0,2.57,3.85]]],
   ]),
   figures(3,[
-    ['3','Fixed guides 50 and 52 feed the strip into the nip. Guides 60 and 62 can pivot independently beside the scan line.','guides',cutaway],
+    ['3','Fixed guides 50 and 52 feed the strip into the nip. The two pivot shafts carry independently actuated guides 60 and 62 beside the scan line.','guides',cutaway],
     ['4','The entrance guide 60 is shown engaged. The opposite guide 62 is raised until the trailing end approaches.','guides',[87,8,1.24,[0,0,2.55,3.85]]],
   ]),
   figures(4,[
-    ['5','The film margin follows a 60° belt wrap around its support roller.','wrap',[87,9,1.24,[0,0,2.55,3.7]]],
+    ['5','The edge belts confine the film to a 60° arc on the inner shoulders of the support rollers.','wrap',[87,9,1.24,[0,0,2.55,3.7]]],
     ['6','Without the guides, curl changes sign over a short distance from the free edge.','free-tip',overview],
     ['7A','At the unsupported end, the centre bows above the supported margins.','curl-a',close],
     ['7B','In the next section, the film is locally flat.','curl-b',close],

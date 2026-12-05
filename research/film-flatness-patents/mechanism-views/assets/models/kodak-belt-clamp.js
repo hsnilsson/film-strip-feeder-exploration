@@ -35,11 +35,22 @@ function contacts(stroke) {
 const trackZ = (y) => filmZ - .018 - Math.max(0, Math.abs(y) - rampStart) * rampSlope;
 
 function platen(g, section) {
+  const top = trackZ(0);
+  const inner = 1.67;
+  const sideRail = (sign, from, to) => {
+    const profile = [[sign*(inner+.24),0],[sign*(sign<0?3.25:3.10),0],
+      [sign*(sign<0?3.25:3.10),top],[sign*inner,top]];
+    g.solid('base',profile.map(([x,z])=>[x,from,z]),profile.map(([x,z])=>[x,to,z]));
+  };
   if (section) {
-    g.box('base', -2.51,0,0,1.48,.55,trackZ(0));
-    g.box('base', 2.36,0,0,1.48,.55,trackZ(0));
+    for (const sign of [-1,1]) sideRail(sign,-.275,.275);
   } else {
-    g.frame('base', -.075,0,0,6.35,2*rampStart,trackZ(0),1.48,.46);
+    for (const sign of [-1,1]) sideRail(sign,-rampStart,rampStart);
+    const edge = 2.49;
+    for (const s of [-1,1]) {
+      const profile = [[s*(edge+.20),0],[s*rampStart,0],[s*rampStart,top],[s*edge,top]];
+      g.solid('base',profile.map(([y,z])=>[-1.88,y,z]),profile.map(([y,z])=>[1.88,y,z]));
+    }
     for (const s of [-1,1]) {
       const profile = [[s*rampStart,0],[s*rampEnd,0],[s*rampEnd,trackZ(rampEnd)],[s*rampStart,trackZ(rampStart)]];
       g.solid('base',profile.map(([y,z]) => [-3.25,y,z]),profile.map(([y,z]) => [3.10,y,z]));
@@ -74,7 +85,12 @@ function transportBelt(g, feed) {
   for (const y of [-pulleyY,pulleyY]) {
     roller(g,'steel',y,pulleyZ,pulleyRadius,.26,nearX);
     roller(g,'steel',y,pulleyZ,.084,.62,nearX);
-    g.box('support',nearX-.30,y,trackZ(y),.17,.35,.27);
+    const x=nearX-.33;
+    g.box('support',x,y,trackZ(y)-.18,.54,.56,.14);
+    g.box('support',x,y,trackZ(y)-.04,.16,.38,pulleyZ-trackZ(y)+.04);
+    g.cylinder('steel',[x-.13,y,pulleyZ],[x+.13,y,pulleyZ],.145,.087);
+    for (const offset of [-.179,.179]) g.cylinder('steel',[x-.142,y+offset,trackZ(y)-.052],
+      [x-.142,y+offset,trackZ(y)+.008],.045,0,12);
     const a = feed / beltOuter;
     const P = [nearX+.137,y+.16*Math.cos(a),pulleyZ+.16*Math.sin(a)];
     g.cylinder('drive',[nearX+.129,P[1],P[2]],P,.039,0,12);
@@ -150,6 +166,9 @@ function clamps(g, stroke, grip, section) {
       [grip.cylinderX-.34,y,grip.cylinderZ+.28],[grip.cylinderX,y,grip.cylinderZ+.23],
     ];
     g.track('spring',leaf,.237,.047);
+    g.box('steel',bellX+.16,y,.741,.41,.327,.072);
+    for (const x of [bellX+.057,bellX+.288]) g.cylinder('steel',[x,y,.809],[x,y,.842],.055,0,12);
+    g.cylinder('steel',[nearX,y,grip.tieBarZ+.018],[nearX,y,grip.tieBarZ+barHeight],.052,0,12);
     g.around('y',[bellX,y,bellZ],theta,()=>{
       g.box('moving',bellX+fingerLength/2,y,bellZ+.37-.053,fingerLength,.26,.125);
       g.box('moving',bellX,y,bellZ-.12,.23,.28,.62);

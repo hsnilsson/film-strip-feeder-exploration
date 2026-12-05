@@ -46,8 +46,9 @@ export function jet(g, start, finish, width=.074) {
   const neck=finish.map((n,i)=>n*.79+start[i]*.21);
   g.sweep('air',start,neck,width);
   const [x,y,z]=neck;
-  g.solid('air',[[x-width*1.35,y,z],[x+width*1.35,y,z],[x+width*1.35,y,z+width],[x-width*1.35,y,z+width]],
-    Array(4).fill(finish),false);
+  const base=[[x-width*1.35,y,z-width/2],[x+width*1.35,y,z-width/2],
+    [x+width*1.35,y,z+width/2],[x-width*1.35,y,z+width/2]];
+  for(let i=0;i<base.length;i++) g.face('air',[base[i],base[(i+1)%base.length],finish],false);
 }
 
 export function gear(g,x,y,z,r,width=.18,part='drive') {
